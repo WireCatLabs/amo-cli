@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Pacer } from "@wirecat/cli-core/sends"
+import { Pacer } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { FAKE_ORIGIN, FAKE_TOKEN, type FakeAmoOptions, fakeAmo } from "../testing/fake-amo.js"
 import { amoError } from "./errors.js"

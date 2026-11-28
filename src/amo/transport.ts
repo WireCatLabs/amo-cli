@@ -4,12 +4,13 @@ import {
   apiJson,
   currentAttempt,
   type EventSink,
+  type Pacer,
+  providerCall,
   providerEvent,
   providerRequest,
+  type TurnOptions,
   timeLimit,
-} from "@wirecat/cli-core/cli"
-import { providerCall } from "@wirecat/cli-core/crm"
-import type { Pacer, TurnOptions } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { type EmployeeRule, employeeRuleOf } from "../api-keys.js"
 import type { AmoSignIn } from "./account.js"
 import { amoError, isBlock } from "./errors.js"

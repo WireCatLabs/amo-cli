@@ -1,6 +1,12 @@
 import { isCliError } from "@wirecat/cli-base"
-import type { CrmActivity, CrmActivityKind, CrmKind } from "@wirecat/cli-core"
-import { type CrmCallContext, type CrmPage, crmValues } from "@wirecat/cli-core/crm"
+import {
+  type CrmActivity,
+  type CrmActivityKind,
+  type CrmCallContext,
+  type CrmKind,
+  type CrmPage,
+  crmValues,
+} from "@wirecat/cli-core"
 import { ROUTES, type Route } from "../amo/routes.js"
 import type { QueryValue } from "../amo/transport.js"
 import type { Raw } from "./records.js"

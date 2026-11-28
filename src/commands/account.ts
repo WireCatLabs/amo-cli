@@ -1,6 +1,5 @@
 import type { KeyringStore } from "@wirecat/cli-base"
-import { ProfileTokenStore, recalledAccount } from "@wirecat/cli-core/cli"
-import type { CrmAccountOptions } from "@wirecat/cli-core/crm/cli"
+import { type CrmAccountOptions, ProfileTokenStore, recalledAccount } from "@wirecat/cli-core"
 import { decodeSignIn } from "../amo/account.js"
 import { appStorage } from "../amo/oauth.js"
 import { configuration } from "../config.js"

@@ -1,4 +1,4 @@
-import { crmSourceContract, crmWriteContract } from "@wirecat/cli-core/crm/testing"
+import { crmSourceContract, crmWriteContract } from "@wirecat/cli-core/testing"
 import { describe, expect, it } from "vitest"
 import { AmoTransport } from "../amo/transport.js"
 import { FAKE_ORIGIN, FAKE_TOKEN, FAKE_USER_ID, type FakeAmoOptions, fakeAmo } from "../testing/fake-amo.js"

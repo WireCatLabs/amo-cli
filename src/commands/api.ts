@@ -3,22 +3,24 @@ import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
   answerEntity,
+  CRM_ASSIGN_OTHERS_KEY,
   itemOf,
   LOCAL_READ,
+  levelFor,
   listOf,
   NO_EFFECTS,
   outputFor,
   parseApiJson,
   queryTerms,
   REMOTE_WRITE,
+  refuseForeignClientReads,
   renderAnswer,
   snakeKeys,
   termField,
   terminalAsker,
+  withoutFileLinks,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import { CRM_ASSIGN_OTHERS_KEY, refuseForeignClientReads, withoutFileLinks } from "@wirecat/cli-core/crm"
-import { levelFor } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import * as v from "valibot"
 import { type Matched, matchOperation, OPERATIONS, type Operation, pathOf, withEveryId } from "../amo/operation.js"

@@ -1,6 +1,4 @@
-import type { CrmKind } from "@wirecat/cli-core"
-import { CRM_ASSIGN_OTHERS_KEY, type CrmVerb } from "@wirecat/cli-core/crm"
-import type { Level } from "@wirecat/cli-core/sends"
+import { CRM_ASSIGN_OTHERS_KEY, type CrmKind, type CrmVerb, type Level } from "@wirecat/cli-core"
 import { isRecord } from "./amo/json.js"
 import { matchOperation, OPERATIONS, type Operation } from "./amo/operation.js"
 import { type AmoKind, ENTITIES } from "./amo/routes.js"

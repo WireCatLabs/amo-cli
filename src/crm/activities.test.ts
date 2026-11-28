@@ -1,5 +1,4 @@
-import type { CrmActivity } from "@wirecat/cli-core"
-import type { CrmCallContext, CrmGap } from "@wirecat/cli-core/crm"
+import type { CrmActivity, CrmCallContext, CrmGap } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { AmoTransport } from "../amo/transport.js"
 import { FAKE_ORIGIN, FAKE_TOKEN, FAKE_USER_ID, type FakeAmo, fakeAmo } from "../testing/fake-amo.js"

@@ -1,9 +1,11 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
-import type { CrmField, CrmKind, CrmRecords } from "@wirecat/cli-core"
 import {
+  type CrmField,
   type CrmFields,
+  type CrmKind,
   type CrmOrganizationFields,
   type CrmPersonFields,
+  type CrmRecords,
   type CrmWriteCapabilities,
   type CrmWriteOptions,
   type CrmWriter,
@@ -11,7 +13,7 @@ import {
   fieldNamed,
   foldFieldName,
   optionOf,
-} from "@wirecat/cli-core/crm"
+} from "@wirecat/cli-core"
 import { type AmoKind, ENTITIES } from "../amo/routes.js"
 import type { AmoTransport } from "../amo/transport.js"
 import { LOST, type Raw, WON } from "./records.js"

@@ -1,5 +1,13 @@
-import type { CrmField, CrmItem, CrmOrganization, CrmPerson, CrmPipeline, CrmUser, CrmValue } from "@wirecat/cli-core"
-import { crmValues } from "@wirecat/cli-core/crm"
+import {
+  type CrmField,
+  type CrmItem,
+  type CrmOrganization,
+  type CrmPerson,
+  type CrmPipeline,
+  type CrmUser,
+  type CrmValue,
+  crmValues,
+} from "@wirecat/cli-core"
 
 const { amountOf, epoch, fieldOf, id, isRaw, rawsOf, text } = crmValues
 
