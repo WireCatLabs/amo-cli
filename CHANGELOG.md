@@ -2,6 +2,23 @@
 
 Notable changes to `@wirecat/amo-cli`. One section per version, newest first.
 
+## 0.7.0 — 28.11.2026
+
+### Added
+
+- **WireCat Desktop reads amo's sign-in and MCP port from amo itself.** The manifest (`amo --wcat-describe`) now names
+  the MCP server's port, 8761, and the sign-in Desktop runs: a long-lived token, typed on stdin. Built on
+  `@wirecat/cli-base` 1.2.0.
+
+### Fixed
+
+- `amo guide` puts the example profile `work` in every step, so a step runs as you copy it. The first-sync scenario
+  names the one-click sign-in beside the token.
+- The guides say that an amoCRM administrator signs in with one click, and that the list of colleagues whose deals a
+  sync copies replaces your own.
+- amo's package is smaller: it no longer carries its own copy of cli-core. Built on @wirecat/cli-core 3.0.0 and
+  @wirecat/cli-base 2.1.1. Needed for the WireCat store version 79 (memo became wcat).
+
 ## 0.6.0 — 27.11.2026
 
 ### Changed — may break callers
