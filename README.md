@@ -89,7 +89,7 @@ amo work deals list status:open
 and none is ever assumed. `amo work setup` asks for the account's address. An administrator of an amoCRM account then
 clicks **Sign in with amoCRM** and allows access in the browser. Otherwise it shows each click to make a private
 integration and its long-lived token, checks them against the account and keeps the token in the system keyring. A
-sync copies the deals assigned to the user the token belongs to. To copy a colleague's too, see
+sync copies the deals assigned to the user who signed in. To copy a colleague's too, see
 [which deals sync copies](https://github.com/WireCatLabs/amo-cli/blob/main/docs/configuration.md#which-deals-sync-copies).
 
 You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. `amo doctor` needs no network and shows what is set
@@ -219,7 +219,7 @@ More: [permissions](https://github.com/WireCatLabs/amo-cli/blob/main/docs/permis
 - `amo` is tested against a fake account built from the Kommo API reference, and each release passes a check on a
   live test account: it syncs, reads, and creates, moves and closes a deal.
 - amoCRM's API v4 has no call that deletes a deal, so there is no `deals delete`. Close the deal as lost instead.
-- Files on deals and contacts are not supported yet.
+- Files on deals and contacts are not available.
 - Without amoCRM's paid API filter add-on, `sync` reads a contact or company one request at a time, and a live list
   of contacts or companies cannot be narrowed by owner or time. A search by words still works.
 - The Chats API, Drive and amoCRM's AI agent API live on other hosts, and `amo` does not reach them.

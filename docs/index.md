@@ -1,4 +1,4 @@
-# amo
+# amoCRM
 
 Know where every deal stands and what changed overnight, without opening amoCRM or Kommo. `amo` gives the AI agent
 you already use, such as Claude Code or Codex, a copy of your deals on your computer, so it answers from that copy,
@@ -6,8 +6,8 @@ even offline. It moves and closes deals for you too, as far as you allow.
 
 Ask which deals are stuck in "Quote sent", what changed in the CRM since yesterday, or how the Sales pipeline did in
 the last 30 days. The agent answers with the deal, its amount and its owner. amoCRM and Kommo have no MCP server of
-their own for this data. An administrator of an amoCRM account signs in with one click. Kommo, and users who are not administrators, sign in
-with a token from a private integration that an administrator makes once.
+their own for this data. An administrator of an amoCRM account signs in with one click. Kommo, and users who are not
+administrators, sign in with a token from a private integration that an administrator makes once.
 
 **On this page:**
 
@@ -37,10 +37,10 @@ with a token from a private integration that an administrator makes once.
 ## Things a newcomer would not guess
 
 - **amoCRM has no leads apart from deals.** What its API calls a lead is a deal, so `amo` has `deals` and no `leads`.
-- **The key is a token from a private integration.** An account administrator makes the integration once and
-  generates its long-lived token, which acts with that administrator's rights. On an amoCRM account that is not
-  marked technical, amoCRM first asks for a waiver of technical support, which cannot be taken back. Kommo asks for
-  none. [Install and connect](installation.md#create-the-integration) shows each click.
+- **An administrator signs in with one click.** On amoCRM, an account administrator allows WireCat in the browser
+  and copies nothing. Kommo, and users who are not administrators, paste a long-lived token from a private
+  integration that an administrator makes once. That token acts with the administrator's rights.
+  [Install and connect](installation.md) shows both.
 - **`work` is a name you choose.** It names one account, and it is the first word of every command. No command picks
   an account for you.
 - **The copy holds your deals, not the whole CRM.** A sync copies the deals assigned to you, or to the colleagues an
@@ -123,7 +123,7 @@ Or run it yourself:
 ```sh
 npm install -g @wirecat/amo-cli
 amo skill install            # teaches Claude Code, Codex and Gemini CLI to use amo
-amo work setup               # the account's address and the integration's token, step by step
+amo work setup               # the account's address, then one click or a token, step by step
 amo work sync                # copy your deals and their clients
 amo work deals list status:open
 ```
@@ -135,7 +135,7 @@ You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. [Install and con
 - Lists of contacts and companies filter by owner or time only with amoCRM's paid API filter add-on. A search by
   words works without it.
 - Contacts, companies and users are read from the account each time, so they need the internet.
-- Files on deals and contacts are not supported yet.
+- Files on deals and contacts are not available.
 - The Chats API, Drive and amoCRM's AI agent API live on other hosts, and `amo` does not reach them.
 
 ## Find a guide for your task
