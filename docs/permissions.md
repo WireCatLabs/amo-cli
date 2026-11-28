@@ -1,7 +1,8 @@
 # Permissions
 
-Let an AI agent work in your CRM through `amo` and keep the say over what it changes. The token carries the rights of
-the administrator who made it, so without your own limits an agent could do much of what that administrator can.
+Let an AI agent work in your CRM through `amo` and keep the say over what it changes. A sign-in acts with the rights
+of a person in the account: the administrator who signed in, or the one who made the token. Without your own limits,
+an agent could do much of what that person can.
 
 For each profile, the name you gave one account's sign-in, you decide what an agent may only read, what asks you first
 and what goes ahead. You can stop an agent from moving or closing deals, and you know which checks hold whatever the

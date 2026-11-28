@@ -1,15 +1,14 @@
 # Use it
 
-Find a deal, move it or see what changed overnight with one short command, the same one your agent runs. The amoCRM
-API speaks in pipeline and stage ids and field ids, and `amo` takes stage names and field labels instead.
+See which deals stand in a stage, move one or read what changed overnight, with commands that take stage names and
+field labels as your account shows them. Your agent runs the same commands when you ask it in your own words.
 
-Your agent answers which deals stand in a stage, how the funnel looks this month and which tasks are overdue. It moves
-a deal, closes it with the reason or updates a client when you ask, and every morning it can send you a digest of what
-changed.
+It tells you how the funnel looks this month and which tasks are overdue. It closes a deal with the reason or updates
+a client when you ask, and every morning it can send you a digest of what changed.
 
 Every command starts with a profile, the name you gave the account. `sync` copies your deals and their clients into the
-WireCat local store on your computer, and most reads answer from there, also offline. This page assumes the profile is
-signed in, as [install and connect](installation.md) shows.
+WireCat local store on your computer, and most reads answer from there, also offline. The profile has to be signed in
+first, as [install and connect](installation.md) shows.
 
 **On this page:**
 
@@ -36,15 +35,15 @@ without one stops with exit code 2 and lists the profiles on this computer.
 
 ## Sign in
 
-Make the account's private integration and sign the profile in as [install and connect](installation.md) shows, with
-a token or through the integration in the browser. `amo work session status --check` shows the account and the user a
-profile acts as.
+Sign the profile in as [install and connect](installation.md) shows. An administrator of an amoCRM account signs in
+with one click in the browser. Kommo, and users who are not administrators, use a long-lived token from the account's
+private integration. `amo work session status --check` shows the account and the user a profile acts as.
 
 ## The first sync
 
 `sync` copies the pipelines, the deals assigned to you and only the contacts and companies on them into the local
-store. An administrator can choose colleagues whose deals it copies too, as [settings](configuration.md#which-deals-sync-copies)
-shows. Commands such as `deals list` then read that copy offline:
+store. An administrator can choose whose deals it copies. The list replaces your own, so include your own id
+([settings](configuration.md#which-deals-sync-copies)). Commands such as `deals list` then read that copy offline:
 
 ```sh
 amo work sync
@@ -96,7 +95,7 @@ A stage is named by its name in the pipeline. `close` marks a deal won or lost t
 `--field` sets one of the account's own fields by its label, as `amo work fields list deals` prints them. A contact's
 job title is one of those fields too. Every change answers an `operation_id`, and `--dry-run` shows what it would do
 and the permissions it checks, and sends nothing. amoCRM has no call that deletes a deal, so close it as lost
-instead. Files on deals and contacts are not supported yet.
+instead.
 
 When the answer to a write is lost, the error says `outcome_unknown` and `amo` does not send it again. amoCRM may have
 made the change, so run `sync`, look at the deal with `deals show`, and write again only if the change is not there.

@@ -1,9 +1,10 @@
 # Security
 
-Give an AI agent your CRM without handing over the token or your clients' phone numbers. The token acts with an
-administrator's rights, so `amo` keeps it where no output, log or agent can read it.
+Give an AI agent your CRM without handing over your sign-in or your clients' phone numbers. A sign-in acts with an
+administrator's rights, whether it came from one click or from a token, so `amo` keeps it where no output, log or
+agent can read it.
 
-Your agent works with your deals and never sees the token. Each run is recorded with secrets and phone numbers masked,
+Your agent works with your deals and never sees the sign-in. Each run is recorded with secrets and phone numbers masked,
 so you can check afterwards what an agent did.
 
 The keyring, permissions, MCP and logs work the same in every WireCat tool, as the

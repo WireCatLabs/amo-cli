@@ -1,17 +1,14 @@
 # Install and connect
 
-Connect your amoCRM or Kommo account once, and from then on your AI agent can read and update your deals. The CRM keeps
-your deals, contacts and companies in the cloud. An amoCRM administrator lets `amo` in with one click in the browser,
-with no integration of their own. Kommo, and users who are not administrators, paste a key from a private integration
-that an administrator makes.
+Connect your amoCRM or Kommo account once, and from then on your AI agent can read and update your deals. An
+administrator of an amoCRM account signs in with one click in the browser and copies nothing. Kommo, and users who are
+not administrators, paste a key from a private integration that an administrator makes.
 
 Your agent then answers which deals are open, moves a deal to the next stage or finds a client, from a terminal or over
 MCP, as far as the permissions you set allow. You run the same commands yourself, or from a script.
 
 `amo` is a WireCat command-line tool, a program you or your agent run by its name. You connect it once per account,
-and `amo work setup` asks each question in turn. An administrator of an amoCRM account signs in with one click in the
-browser and copies nothing. A token you paste works too, and is the way for Kommo and for users who are not
-administrators. Not an administrator yourself? Ask one for a key, as
+and `amo work setup` asks each question in turn. Not an administrator yourself? Ask one for a key, as
 [if you are not an administrator](#if-you-are-not-an-administrator) shows.
 
 **On this page:**
@@ -47,7 +44,7 @@ users of the computer can read the settings.
 ## Sign in with amoCRM
 
 One click in the browser, with nothing to copy. It works for amoCRM accounts at `<subdomain>.amocrm.ru`. Kommo
-accounts sign in with a key for now.
+accounts sign in with a key.
 
 ```sh
 amo work session start --host https://example.amocrm.ru --one-click
@@ -188,8 +185,7 @@ A sign-in through an integration of your own is the command shown under **Advanc
 
 ## Connect in WireCat Desktop
 
-[WireCat Desktop](https://wirecat.dev/en/docs/desktop) installs `amo` from its Tools page, from version
-0.7.1. Its window asks the same questions as `amo work setup`, because `amo` describes them, and checks the token the
+[WireCat Desktop](https://wirecat.dev/en/docs/desktop) installs `amo` from its Tools page. Its window asks the same questions as `amo work setup`, because `amo` describes them, and checks the token the
 same way before it saves anything. **Sign in with amoCRM** shows a link to open in the browser, and the window waits
 until you allow access. A sign-in through an integration of your own is the command under **Advanced** on the last
 step.
