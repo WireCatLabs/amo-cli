@@ -1,4 +1,4 @@
-import { crmValues } from "@wirecat/cli-core/crm"
+import { crmValues } from "@wirecat/cli-core"
 
 export type Json = Record<string, unknown>
 

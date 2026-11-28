@@ -1,4 +1,4 @@
-import { levelFor } from "@wirecat/cli-core/sends"
+import { levelFor } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { matchOperation, OPERATIONS } from "./amo/operation.js"
 import {

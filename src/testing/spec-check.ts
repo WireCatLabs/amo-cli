@@ -1,6 +1,6 @@
 import type { SchemaNode } from "@wirecat/cli-base/codegen"
 import { integer, number } from "@wirecat/cli-base/codegen/runtime"
-import { checkApiParameter } from "@wirecat/cli-core/cli"
+import { checkApiParameter } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { BODY_FIELDS } from "../amo/allow-list.js"
 import type { Operation } from "../amo/operation.js"

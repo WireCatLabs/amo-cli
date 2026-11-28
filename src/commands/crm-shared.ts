@@ -1,7 +1,4 @@
-import { outputFor } from "@wirecat/cli-core/cli"
-import type { CrmRun } from "@wirecat/cli-core/crm/cli"
-import { addCrmCommands, openCrmStore } from "@wirecat/cli-core/crm/cli"
-import type { AccountKey } from "@wirecat/cli-core/store"
+import { type AccountKey, addCrmCommands, type CrmRun, openCrmStore, outputFor } from "@wirecat/cli-core"
 import { Command } from "commander"
 import type { AmoTransport } from "../amo/transport.js"
 import { crmApiKeys } from "../api-keys.js"
@@ -58,7 +55,7 @@ const openProfile = async (command: Command, { readOnly }: { readOnly: boolean }
   const amo = () => (transport ??= transportFor(command, signInOf(command)))
   let source: ReturnType<typeof amoCrmSource> | undefined
   const asked = async () => {
-    const { crmSettingKey } = await import("@wirecat/cli-core/store/areas")
+    const { crmSettingKey } = await import("@wirecat/cli-core")
     const scope = await store.crm.scope(account)
     return {
       mode: scope.mode,

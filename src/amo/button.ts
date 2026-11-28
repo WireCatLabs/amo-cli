@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto"
 import { createServer, type RequestListener } from "node:http"
 import { CliError, isCliError, type KeyringStore, type SleepLike } from "@wirecat/cli-base"
 import { hostFetch } from "@wirecat/cli-base/http"
-import { type OAuthClient, tokenKeeper } from "@wirecat/cli-core/oauth"
+import { type OAuthClient, tokenKeeper } from "@wirecat/cli-core"
 import { IDENTITY } from "../identity.js"
 import { isRecord } from "./json.js"
 import {

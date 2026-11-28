@@ -1,12 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import {
-  commandWords,
-  defineSetup,
-  refuseCommandName,
-  refuseOffline,
-  rootOf,
-  type SetupCheck,
-} from "@wirecat/cli-core/cli"
+import { commandWords, defineSetup, refuseCommandName, refuseOffline, rootOf, type SetupCheck } from "@wirecat/cli-core"
 import { accountOrigin } from "../amo/account.js"
 import { appStorage } from "../amo/oauth.js"
 import { checkedToken, signInWithButton } from "../commands/session.js"

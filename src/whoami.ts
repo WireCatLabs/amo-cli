@@ -1,5 +1,5 @@
 import { isCliError } from "@wirecat/cli-base"
-import { crmValues } from "@wirecat/cli-core/crm"
+import { crmValues } from "@wirecat/cli-core"
 import { isRecord } from "./amo/json.js"
 import { ROUTES } from "./amo/routes.js"
 import type { AmoTransport } from "./amo/transport.js"

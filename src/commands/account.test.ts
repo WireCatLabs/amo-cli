@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { rememberAccount } from "@wirecat/cli-core/cli"
+import { rememberAccount } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { IDENTITY } from "../identity.js"
 import { openAmoStore } from "../store.js"

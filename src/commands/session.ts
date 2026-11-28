@@ -1,6 +1,5 @@
 import { CliError, type KeyringStore, monotonic, realSleep } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { readSecret } from "@wirecat/cli-core"
 import {
   commandWords,
   type EventSink,
@@ -18,8 +17,10 @@ import {
   profileFree,
   profilesHere,
   REMOTE_READ,
+  readSecret,
   refuseCommandName,
   refuseOffline,
+  refuseTakenCrmAccount,
   refuseUnderReadOnly,
   rememberAccount,
   renderAnswer,
@@ -29,8 +30,7 @@ import {
   signInSteps,
   storageOf,
   type TokenStorage,
-} from "@wirecat/cli-core/cli"
-import { refuseTakenCrmAccount } from "@wirecat/cli-core/crm/cli"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { accountOrigin, decodeSignIn, encodeSignIn } from "../amo/account.js"
 import { type BrowserSteps, browserSignIn, refuseKommo } from "../amo/button.js"

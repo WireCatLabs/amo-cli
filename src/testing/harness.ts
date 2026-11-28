@@ -1,6 +1,6 @@
 import { Readable } from "node:stream"
 import { type KeyringStore, memoryKeyring } from "@wirecat/cli-base"
-import type { RunOptions } from "@wirecat/cli-core/cli"
+import type { RunOptions } from "@wirecat/cli-core"
 import { encodeSignIn } from "../amo/account.js"
 import type { AmoEnvironment } from "../context.js"
 import { run } from "../program.js"

@@ -1,14 +1,18 @@
 import { CliError } from "@wirecat/cli-base"
 import {
   environmentOf,
+  guardedWrite,
+  guardFor,
   itemOf,
+  keyedGuard,
+  levelFor,
+  newOperationId,
   outputFor,
   readOnlyLockOf,
   readOnlyRefusal,
   renderAnswer,
   terminalAsker,
-} from "@wirecat/cli-core/cli"
-import { guardedWrite, guardFor, keyedGuard, levelFor, newOperationId } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import type { AmoTransport } from "../amo/transport.js"
 import { permissions } from "../config.js"
