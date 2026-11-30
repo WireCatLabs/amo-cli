@@ -47,6 +47,14 @@ describe("AmoTransport", () => {
     expect(JSON.stringify(account.calls)).not.toContain(FAKE_TOKEN)
   })
 
+  it("refuses a token an HTTP header cannot carry before sending, never as network_error (BUG-14)", async () => {
+    const { amo, account } = transport({}, `${FAKE_TOKEN}\n`)
+    const failure = await amo.request({ route: at("GET /api/v4/account") }).catch((error: unknown) => error)
+    expect(failure).toMatchObject({ code: "configuration_error", details: { reason: "account.token-unsendable" } })
+    expect(JSON.stringify(failure)).not.toContain(FAKE_TOKEN)
+    expect(account.calls).toHaveLength(0)
+  })
+
   it("reads 204 as an empty list", async () => {
     const { amo } = transport({ routes: { "GET /api/v4/events": () => new Response(null, { status: 204 }) } })
     expect(await amo.request({ route: at("GET /api/v4/events") })).toEqual({ status: 204, body: undefined })

@@ -255,6 +255,15 @@ export class AmoTransport {
     }
     const auth = this.#signIn
     const token = isApp(auth) ? await auth.accessToken(false) : auth.token
+    // fetch refuses such a header before it sends anything, and that TypeError would read as a network failure.
+    if (/[^\x20-\x7e]/.test(token)) {
+      end({ errorCode: "configuration_error" })
+      throw new CliError(
+        "configuration_error",
+        "the token has a character that cannot be sent in an HTTP header: copy the token again and run session start",
+        { operation: operation.name, reason: "account.token-unsendable" },
+      )
+    }
     try {
       return await this.#fetch(url, {
         method: operation.method,

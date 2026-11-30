@@ -11,6 +11,7 @@ const CORE = new Set(CORE_REASONS.map((one) => one.reason))
 const OWN: [reason: string, code: string, message: string][] = [
   ["account.malformed", "validation_error", "that is not an amoCRM or Kommo account address"],
   ["account.token-missing", "validation_error", "a profile moved to another account needs that account's token"],
+  ["account.token-unsendable", "configuration_error", "the token has a character an HTTP header cannot carry"],
   ["account.host-missing", "configuration_error", "AMO_TOKEN needs AMO_HOST, the account's address"],
   ["connect.url-invalid", "configuration_error", "AMO_CONNECT_URL is not an https address"],
   ["oauth.browser-amocrm-only", "validation_error", "the browser sign-in works only for amoCRM accounts at amocrm.ru"],
