@@ -2,6 +2,7 @@ amo — an amoCRM or Kommo account's CRM for scripts and agents, with a permissi
 
 Usage: amo <profile> <command> [options]
 Account commands start with your profile, a name you choose; none is ever assumed.
+For agents: amo skill show — read it before anything else
 
 What you can do:
   sync                                    copy your deals and their contacts and companies; the next sync takes the changes
@@ -11,27 +12,11 @@ What you can do:
   people list "Anna"                      any contact, read live from the account
   api call "GET /api/v4/leads" --dry-run  any API v4 operation, with every permission it checks
 
-Works with:
-  tg                                      Telegram in the same local store: search, review and tasks offline
-  max                                     MAX in the same local store: search, review and tasks offline
-  wa                                      WhatsApp in the same local store: search, review and tasks offline
-  zm                                      Zoom meetings: transcripts and summaries, searchable with your other WireCat data
-  drive                                   Google Drive and Docs as local text, searchable with your other WireCat data
-  gcal                                    Google Calendar events, searchable with your other WireCat data
-  wcat context <person>                   one person across messengers, mail, notes and meetings
-  files                                   notes folders, Obsidian vaults, PDF and Word files, searchable with your other WireCat data
-  mail                                    IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
-  b24                                     Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
-  attio                                   Attio CRM: deals, people and companies, searchable with your other WireCat data
-  pbx                                     Asterisk PBX calls and recordings, searchable with your other WireCat data
-  notion                                  Notion pages and databases as local text, searchable with your other WireCat data
-  ydisk                                   Yandex Disk folders as local text, searchable with your other WireCat data
-  wordpress                               WordPress posts and pages, searchable with your other WireCat data
-  linear                                  Linear issues and projects, searchable with your other WireCat data
+Search everything:    wcat search all '<words>' --compact   this tool's data with mail, chats and notes
+Other WireCat tools:  wcat --help
 
 Start here:   amo work session start --host https://example.amocrm.ru  (any profile name works)
               amo session list                                         your profiles and their logged-in accounts
 Next:         amo commands                                             every command, by section
               amo guide                                                scenarios: command sequences for common tasks
               amo help options                                         output, offline, timeouts, dry run
-For agents:   amo skill show                                           rules and the discovery loop
