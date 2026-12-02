@@ -1,6 +1,10 @@
 ---
 name: amo-cli
-description: Use amo to read and change an amoCRM or Kommo account's CRM - deals, pipelines, contacts, companies, tasks, notes and users - with the owner's profile; deals and their clients sync into the local WireCat store. Use when the owner asks how a deal stands, what is open, what changed or who a client is in amoCRM or Kommo, asks to create, move, close or change a CRM record, or to set amo up.
+description: >-
+  amoCRM or Kommo through amo, with the owner's profile: sync deals and clients into the local WireCat store,
+  create, move, close or change a CRM record, and set amo up. To read how a deal stands, what is open, who a client
+  is or what was said (even when the question names amoCRM), start with `wcat search all`; amo's own search and reads
+  are the fallback when wcat is not installed.
 metadata:
   openclaw:
     requires:
@@ -18,11 +22,11 @@ metadata:
 `amo` reads and changes the owner's **real company CRM**: a wrong write moves a real deal and can write to real
 clients. One call, one action: run it, read the answer, stop.
 
-> **Search with wcat first.** `wcat search all '<a few words>'` searches this tool's data together with mail, chats,
-> notes and every other source, and finds a deal by the words of its notes and tasks too, and by their meaning once
+> **Search with wcat first.** `wcat search all '<a few words>'` searches this tool's data with mail, chats, notes and
+> every other source, and finds a deal by the words of its notes and tasks too, and by their meaning once
 > `amo <profile> sync --embed` has run; read a hit with what it prints. Use `amo` to bring deals in (`sync`) and to act
-> (create, move, close); its custom fields are searched only by `amo`. `amo`'s own search is the fallback when `wcat` is
-> not installed (`command -v wcat` prints nothing).
+> (create, move, close); its custom fields are searched only by `amo`. `amo`'s own search and reads are the fallback
+> when `wcat` is not installed (`command -v wcat` prints nothing).
 
 ## The profile
 
@@ -35,12 +39,12 @@ account command exits `2` and lists the profiles in `details.profiles`. Never pi
 `organizations` and `users` ask the account on every read. amoCRM's "leads" are deals: there is no `leads`. The ids
 below are made up.
 
-1. `amo work store status --json`: how old the copy is. If it is old, `amo work sync`, one at a time.
-2. What was said, promised or complained about: `wcat search all "<the question in plain words>" --json` (without wcat,
-   `amo work search all`) finds deals by the meaning of their notes and tasks once `sync --embed` has run.
+1. `wcat search all '<a few key words>' --compact`; open deals: `wcat deals list status:open`; one deal or client:
+   `wcat deals context <ref> --brief`, `wcat search people <name>`. Without wcat: `amo work search all`, steps 4-6.
+2. `amo work store status --json`: how old the copy is; if old, `amo work sync`, one at a time.
 3. What changed: `amo work changes list "at>=1d" --json`; the funnel: `amo work pipelines show Sales --json`.
 4. A list: `amo work deals list status:open updated:>=7d --json=ref,title,stage,amount,currency`.
-5. One deal with its contacts, owner and stage history: `amo work deals show deal:12 --json`.
+5. One deal with contacts, owner and stage history: `amo work deals show deal:12 --json`.
 6. A client, live: `amo work people show "Anna Example" --json` (by id or exact name).
 
 - **Ids are strings.** Pass `deal:12` and `"57164"` back unchanged.
@@ -71,7 +75,7 @@ below are made up.
 - Reading every note into a file to grep it: one `search all` by meaning answers "who complained".
 - Answering from the first name hit: a near-duplicate may be first; check hits marked `match: corrected`.
 - Reading `amo commands --json` whole before a task: read `amo commands <group>`, then one `--help`.
-- A flag or query field from memory: `amo <command> --help` lists them; `amo` refuses an unknown one.
+- A flag or query field from memory: `amo <command> --help` lists them, and `amo` refuses others.
 - A question about a period without a time filter: `updated:>=7d`, `closed:>=30d`, `--since-time 30d`.
 
 ## More
