@@ -18,11 +18,11 @@ metadata:
 `amo` reads and changes the owner's **real company CRM**: a wrong write moves a real deal and can write to real
 clients. One call, one action: run it, read the answer, stop.
 
-> **Search with wcat first.** `wcat search all '<a few words>'` searches this tool's data together with mail,
-> chats, notes and every other source; read a hit with what it prints. Use `amo` to bring deals in (`sync`), to act
-> (create, move, close), and to find deals by what their notes and tasks mean (step 2 below): wcat matches CRM
-> records by title only. Otherwise `amo`'s own search is the fallback when `wcat` is not installed
-> (`command -v wcat` prints nothing).
+> **Search with wcat first.** `wcat search all '<a few words>'` searches this tool's data together with mail, chats,
+> notes and every other source, and finds a deal by the words of its notes and tasks too, and by their meaning once
+> `amo <profile> sync --embed` has run; read a hit with what it prints. Use `amo` to bring deals in (`sync`) and to act
+> (create, move, close); its custom fields are searched only by `amo`. `amo`'s own search is the fallback when `wcat` is
+> not installed (`command -v wcat` prints nothing).
 
 ## The profile
 
@@ -36,8 +36,8 @@ account command exits `2` and lists the profiles in `details.profiles`. Never pi
 below are made up.
 
 1. `amo work store status --json`: how old the copy is. If it is old, `amo work sync`, one at a time.
-2. What was said, promised or complained about: `amo work search all "<the question in plain words>" --json` finds
-   deals by the meaning of their notes and tasks once `sync --embed` has run.
+2. What was said, promised or complained about: `wcat search all "<the question in plain words>" --json` (without wcat,
+   `amo work search all`) finds deals by the meaning of their notes and tasks once `sync --embed` has run.
 3. What changed: `amo work changes list "at>=1d" --json`; the funnel: `amo work pipelines show Sales --json`.
 4. A list: `amo work deals list status:open updated:>=7d --json=ref,title,stage,amount,currency`.
 5. One deal with its contacts, owner and stage history: `amo work deals show deal:12 --json`.

@@ -21,10 +21,10 @@ has the detail behind them.
 
 ## By meaning
 
-- **Ask by meaning before reading every note.** «Кто жаловался, что запуск сорвался» or "who got a cheaper offer" is
-  one `search all "<the question in plain words>" --json`: with the `activities` setting on, it finds deals by what
-  their comments and tasks mean, in Russian or any language, once `sync --embed` has built their vectors (it says so
-  when they are missing; run it again while it offers to).
+- **Ask by meaning before reading every note.** «Кто жаловался, что запуск сорвался» or "who got a cheaper offer" is one
+  `wcat search all "<the question in plain words>" --json` (without wcat, `amo <profile> search all`): with the
+  `activities` setting on, it finds deals by what their comments and tasks mean, in Russian or any language, once
+  `sync --embed` has built their vectors (it says so when they are missing; run it again while it offers to).
 - It also corrects a misspelt name or a Russian name typed in Latin letters (and the reverse) and lists
   near-duplicate names after the exact ones (`match: corrected`): check those before you answer from the first hit.
 - List and read every note only when that search finds nothing.
