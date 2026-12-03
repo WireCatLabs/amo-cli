@@ -56,7 +56,8 @@ const NOTE_KINDS: Record<string, { kind: CrmActivityKind; subject: string; body:
   call_out: { kind: "call", subject: "outgoing call", body: false },
 }
 
-const noteOf =
+/** A note as the sync and `activities create comment` both keep it, under one id. */
+export const noteOf =
   (entity: keyof typeof ON) =>
   (raw: Raw): CrmActivity | null => {
     const externalId = id(raw.id)

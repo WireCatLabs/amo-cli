@@ -82,14 +82,18 @@ export const LIMITS = {
 } as const
 
 const CUSTOM_FIELDS = "https://www.amocrm.ru/developers/content/crm_platform/custom-fields"
+const NOTES = "https://www.amocrm.ru/developers/content/crm_platform/events-and-notes"
 
 /**
- * Body fields the merged spec types wrongly, by name at any depth of any body: right for `custom_fields_values`, which
- * means the same everywhere. Every write page types
+ * Body fields the merged spec types wrongly, by name at any depth of any body, or of the `operations` named only: right
+ * for `custom_fields_values`, which means the same everywhere. Every write page types
  * `custom_fields_values` as a string; the custom-fields page sends an array of `field_id` or `field_code` with
- * `values`, each a `value`, `enum_id` or `enum_code`.
+ * `values`, each a `value`, `enum_id` or `enum_code`. The notes pages type a note's `params` as a string too; the
+ * events-and-notes page sends an object whose fields depend on `note_type`. A source's `params` is another object.
  */
-export const BODY_FIELDS: Readonly<Record<string, { schema: SchemaNode; source: string }>> = {
+export const BODY_FIELDS: Readonly<
+  Record<string, { schema: SchemaNode; source: string; operations?: readonly string[] }>
+> = {
   custom_fields_values: {
     source: CUSTOM_FIELDS,
     schema: {
@@ -113,6 +117,35 @@ export const BODY_FIELDS: Readonly<Record<string, { schema: SchemaNode; source: 
             },
           },
         },
+      },
+    },
+  },
+  params: {
+    source: NOTES,
+    operations: [
+      "POST /api/v4/{entity_type}/notes",
+      "PATCH /api/v4/{entity_type}/notes",
+      "PATCH /api/v4/{entity_type}/notes/{id}",
+    ],
+    schema: {
+      type: "object",
+      required: [],
+      properties: {
+        text: { type: "string" },
+        uniq: { type: "string" },
+        duration: { type: "integer" },
+        source: { type: "string" },
+        link: { type: "string" },
+        phone: { type: "string" },
+        call_responsible: { type: "unknown" },
+        service: { type: "string" },
+        status: { type: "string" },
+        address: { type: "string" },
+        longitude: { type: "string" },
+        latitude: { type: "string" },
+        file_uuid: { type: "string" },
+        file_name: { type: "string" },
+        version_uuid: { type: "string" },
       },
     },
   },

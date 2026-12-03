@@ -105,6 +105,7 @@ export const commandKeysOf = (operation: Operation, body?: unknown): string[] =>
     if (rest.at(-1) === "link") return ["deals.update"]
     return ["deals.create", ...(closes ? ["deals.close"] : [])]
   }
+  if (owned && rest.length === 1 && rest[0] === "notes" && operation.method === "POST") return ["activities.create"]
   if (owned && rest[0] === "complex" && operation.method === "POST")
     return ["deals.create", "people.create", "organizations.create", ...(closes ? ["deals.close"] : [])]
   if (owned && (rest.length === 0 || record)) {

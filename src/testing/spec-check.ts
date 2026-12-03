@@ -12,13 +12,14 @@ import { KOMMO_SCHEMAS } from "./kommo-schemas.js"
  * the spec leaves open: the fake is the strict side, so a test never passes on a field amoCRM would drop (WC-TEST-19).
  */
 
-const schemaOf = (node: SchemaNode, name = ""): v.GenericSchema => {
-  const fixed = BODY_FIELDS[name]?.schema ?? node
-  const base = bareOf(fixed)
+const schemaOf = (node: SchemaNode, spec: string, name = ""): v.GenericSchema => {
+  const entry = BODY_FIELDS[name]
+  const fixed = entry && (!entry.operations || entry.operations.includes(spec)) ? entry.schema : node
+  const base = bareOf(fixed, spec)
   return fixed.nullable ? v.nullable(base) : base
 }
 
-const bareOf = (node: SchemaNode): v.GenericSchema => {
+const bareOf = (node: SchemaNode, spec: string): v.GenericSchema => {
   switch (node.type) {
     case "string":
       return node.enum ? v.picklist(node.enum) : v.string()
@@ -29,18 +30,18 @@ const bareOf = (node: SchemaNode): v.GenericSchema => {
     case "boolean":
       return v.boolean()
     case "array":
-      return v.array(schemaOf(node.items))
+      return v.array(schemaOf(node.items, spec))
     case "object": {
       const names = Object.keys(node.properties)
       if (names.length === 0) return v.record(v.string(), v.unknown())
       const entries = Object.fromEntries(
         names.map((name) => {
-          const schema = schemaOf(node.properties[name] as SchemaNode, name)
+          const schema = schemaOf(node.properties[name] as SchemaNode, spec, name)
           return [name, node.required.includes(name) ? schema : v.optional(schema)]
         }),
       )
       return node.additionalProperties
-        ? v.objectWithRest(entries, schemaOf(node.additionalProperties))
+        ? v.objectWithRest(entries, schemaOf(node.additionalProperties, spec))
         : v.strictObject(entries)
     }
     case "unknown":
@@ -59,7 +60,7 @@ export const bodyProblems = (operation: Operation, body: unknown): string[] => {
   if (!node) return []
   let schema = bodies.get(operation.spec)
   if (!schema) {
-    schema = schemaOf(node)
+    schema = schemaOf(node, operation.spec)
     bodies.set(operation.spec, schema)
   }
   const result = v.safeParse(schema, body)

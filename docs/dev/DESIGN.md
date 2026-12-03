@@ -250,6 +250,11 @@ read back. A failed read-back answers `sent: true`, so the owner syncs instead o
     own test makes a contact, changes its owner and checks the name and e-mail kept, and renames a company.
 - Companies take a name, owner and `--field`.
 - No write is idempotent: `request_id` is echoed back, not stored.
+- `activities create comment` (2026-12-03, call notes) adds a `common` note to one deal, contact or company
+  ([events-and-notes](https://www.amocrm.ru/developers/content/crm_platform/events-and-notes)): a note has one
+  `entity_id`, so one `--subject`, as attio-cli does, and no title. It is read back by id with the sync's own mapping,
+  so the copy keeps it once as `note:<type>:<id>`. The API keys of `POST /api/v4/<type>/notes` are not checked by the
+  command: they ask by default and would make every note ask; `activities.create` governs both paths.
 
 ### The fake account
 

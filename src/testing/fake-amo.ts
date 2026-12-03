@@ -734,7 +734,14 @@ const handlersFor = (data: Data, options: FakeAmoOptions, now: () => number): Re
       )
       return page(call, "events", all, href("/api/v4/events"))
     },
-    ...activityHandlers(data, { href, page, valuesOf }),
+    ...activityHandlers(data, {
+      href,
+      page,
+      valuesOf,
+      one,
+      seconds: () => Math.floor(now() / 1000),
+      user: FAKE_USER_ID,
+    }),
   }
 }
 

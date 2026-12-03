@@ -1,5 +1,7 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
 import {
+  type CrmActivity,
+  type CrmActivityDraft,
   type CrmField,
   type CrmFields,
   type CrmKind,
@@ -16,16 +18,19 @@ import {
 } from "@wirecat/cli-core"
 import { type AmoKind, ENTITIES } from "../amo/routes.js"
 import type { AmoTransport } from "../amo/transport.js"
+import { noteOf } from "./activities.js"
 import { LOST, type Raw, WON } from "./records.js"
 import type { AmoCrmSource } from "./source.js"
 
 /**
  * amoCRM's API v4 has no call that deletes a lead (the Kommo reference lists create, update and complex only), so
  * `deals delete` is not offered. No write carries an idempotency key: `request_id` is echoed, not stored (companies-api).
+ * A comment is a `common` note (events-and-notes).
  */
 export const AMO_WRITES: CrmWriteCapabilities = {
   kinds: ["deal", "person", "organization"],
   verbs: ["create", "update", "move", "close"],
+  activities: ["comment"],
   idempotent: false,
 }
 
@@ -55,6 +60,23 @@ const refused = (message: string, param?: string) =>
 const numericId = (value: string, param: string) => {
   if (!/^\d{1,20}$/.test(value)) throw refused(`${param} takes amoCRM's numeric id`, param)
   return Number(value)
+}
+
+const activityRefused = (message: string, param: string) =>
+  new CliError("validation_error", message, { reason: "crm.activity-field", sent: false, param })
+
+/** A note belongs to one deal, contact or company (events-and-notes: `entity_id`): one per call, as Attio's. */
+const noteTarget = (draft: CrmActivityDraft) => {
+  if (draft.subject !== undefined) throw activityRefused("an amoCRM note has no title; leave out --title", "--title")
+  const [target, ...more] = draft.on
+  if (!target || more.length > 0)
+    throw activityRefused(
+      "an amoCRM note is on one record: give --subject once, and write again for another",
+      "--subject",
+    )
+  const entity = ENTITIES[target.kind as AmoKind]
+  if (!entity) throw activityRefused("an amoCRM note goes on a deal, a contact or a company", "--subject")
+  return { entity, entityId: numericId(target.externalId, "--subject") }
 }
 
 type Custom = NonNullable<CrmFields["custom"]>
@@ -220,8 +242,38 @@ export const amoCrmWriter = (account: () => AmoTransport, source: AmoCrmSource):
     return { current, pipeline: Number(current.pipeline) }
   }
 
+  const createNote = async (draft: CrmActivityDraft, options: CrmWriteOptions): Promise<CrmActivity> => {
+    const { entity, entityId } = noteTarget(draft)
+    const { body } = await account().request({
+      route: entity.addNotes,
+      body: [{ entity_id: entityId, note_type: "common", params: { text: draft.body ?? "" } }],
+    })
+    const created = crmValues.id(
+      crmValues.rawsOf(crmValues.fieldOf(crmValues.fieldOf(body, "_embedded"), "notes"))[0]?.id,
+    )
+    if (created === null)
+      throw new CliError("invalid_response", "amoCRM answered the new note without its id", {
+        operation_id: options.operationId,
+        sent: true,
+      })
+    let failure: unknown
+    try {
+      const { body: raw } = await account().request({ route: entity.note, ids: { id: created } })
+      const found = crmValues.isRaw(raw) ? noteOf(entity.name)(raw) : null
+      if (found) return found
+    } catch (error) {
+      failure = error
+    }
+    throw new CliError(
+      "invalid_response",
+      `amoCRM wrote note ${created}, but reading it back failed${isCliError(failure) ? ` (${failure.code})` : ""}`,
+      { operation_id: options.operationId, sent: true },
+    )
+  }
+
   return {
     provider: "amocrm",
+    createActivity: createNote,
     capabilities: AMO_WRITES,
     async create(kind, draft, options) {
       const fields = await bodyOf(kind, draft, true)
