@@ -70,7 +70,8 @@ Agent:  (runs amo work deals move deal:12 "Negotiation")
 
 How it compares with other amoCRM and Kommo tools and MCP servers:
 [the comparison](https://wirecat.dev/en/docs/amo/compare). Another tool fits better when an agent should set tasks
-and write notes by itself. In `amo` that takes `api call`, which you run yourself after you allow it.
+by itself. In `amo` that takes `api call`, which you run yourself after you allow it. Notes have their own command,
+`activities create comment`.
 
 ## Quick start
 

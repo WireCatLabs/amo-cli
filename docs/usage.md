@@ -114,6 +114,15 @@ amo work activities list overdue:true
 The next `sync` copies the tasks, comments and calls on your deals and their clients from the last 90 days. Those on
 a colleague's deal are never stored, and a call keeps only its direction, never the phone number or the recording.
 
+`activities create comment` adds a note to one deal, contact or company: a deal by its ref, a contact or a company by
+amoCRM's id. A note is on one record, so a note on the deal and its contact is two commands. It is written whether
+the activities setting is on or not, and stored only when it is on.
+
+```sh
+amo work activities create comment --subject deal:12 --text "Agreed on the price"
+amo work activities create comment --subject person:crm:4021 --text "Agreed on the price"
+```
+
 `changes list` shows what the syncs saw change: deals made, moved, won, lost and given another owner, tasks added and
 done, contacts added. This schedule makes a morning digest of the last day:
 
@@ -137,8 +146,9 @@ amo work api call "GET /api/v4/leads" --params '{"limit":5,"with":"loss_reason"}
 amo work api call "PATCH /api/v4/leads/42" --body '{"price":1000}' --dry-run
 ```
 
-`--dry-run` shows every permission the call checks and sends nothing. Tasks and notes are written this way, once their
-keys allow it. `api call` is never offered over MCP.
+`--dry-run` shows every permission the call checks and sends nothing. Tasks are written this way, once their keys
+allow it. A note through `POST /api/v4/<type>/notes` also checks `activities.create`. `api call` is never offered over
+MCP.
 
 ## Output for scripts
 

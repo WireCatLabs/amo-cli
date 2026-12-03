@@ -76,7 +76,7 @@ amoCRM's own:
   They refuse an unknown path, parameter or field, so a name typed from memory fails a test instead of reaching the
   owner's account.
 - **The live check**, `bin/amo-live`: this checkout's build against a real account, read-only by default. With
-  `--write` it makes, moves and closes one test deal, and a pass is recorded in `docs/dev/live-checks.txt`, which
+  `--write` it makes one test deal, adds a note to it, moves and closes it, and a pass is recorded in `docs/dev/live-checks.txt`, which
   `bin/release` checks.
 
 ## Template-owned files

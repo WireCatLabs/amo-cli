@@ -50,6 +50,7 @@ describe("each remote command runs inside cli-core's run", () => {
       "organizations show": ["work", "organizations", "show", "501"],
       "organizations create": ["work", "organizations", "create", "--name", "Example"],
       "organizations update": ["work", "organizations", "update", "501", "--name", "Example Ltd"],
+      "activities create": ["work", "activities", "create", "comment", "--subject", DEAL, "--text", "Example"],
       "users list": ["work", "users", "list"],
       "users show": ["work", "users", "show", "7001"],
       "api call": ["work", "api", "call", "PATCH /api/v4/leads/301", "--body", '{"name":"Renamed"}', "--yes"],

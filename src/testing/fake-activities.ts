@@ -133,34 +133,77 @@ interface Lists {
   href: (path: string) => string
   page: (call: FakeCall, name: string, all: unknown[], href: string) => Response
   valuesOf: (call: FakeCall, name: string) => string[]
+  one: (all: unknown[], id: string | undefined) => Response
+  /** The account's clock, in seconds, and the token's user, who writes a new note. */
+  seconds: () => number
+  user: number
 }
 
 export const activityHandlers = (
   data: ReturnType<typeof activitiesSeed>,
-  { href, page, valuesOf }: Lists,
-): Record<string, Handler> => ({
-  "GET /api/v4/tasks": (call) => {
-    const type = call.query["filter[entity_type]"]?.[0]
-    const entities = valuesOf(call, "filter[entity_id]")
-    const done = call.query["filter[is_completed]"]?.[0]
-    const all = updatedIn(call, data.tasks, valuesOf).filter(
-      (one) =>
-        (type === undefined || one.entity_type === type) &&
-        (!entities.length || entities.includes(String(one.entity_id))) &&
-        (done === undefined || one.is_completed === (done === "1")),
-    )
-    return page(call, "tasks", all, href("/api/v4/tasks"))
-  },
-  ...Object.fromEntries(
-    (["leads", "contacts", "companies"] as const).map((type) => [
-      `GET /api/v4/${type}/notes`,
-      (call: FakeCall) => {
-        const kinds = valuesOf(call, "filter[note_type]")
-        const all = updatedIn(call, data.notes[type], valuesOf).filter(
-          (one) => !kinds.length || kinds.includes(one.note_type),
-        )
-        return page(call, "notes", all, href(`/api/v4/${type}/notes`))
-      },
-    ]),
-  ),
-})
+  { href, page, valuesOf, one, seconds, user }: Lists,
+): Record<string, Handler> => {
+  let nextNote = 800
+  return {
+    "GET /api/v4/tasks": (call) => {
+      const type = call.query["filter[entity_type]"]?.[0]
+      const entities = valuesOf(call, "filter[entity_id]")
+      const done = call.query["filter[is_completed]"]?.[0]
+      const all = updatedIn(call, data.tasks, valuesOf).filter(
+        (one) =>
+          (type === undefined || one.entity_type === type) &&
+          (!entities.length || entities.includes(String(one.entity_id))) &&
+          (done === undefined || one.is_completed === (done === "1")),
+      )
+      return page(call, "tasks", all, href("/api/v4/tasks"))
+    },
+    ...Object.fromEntries(
+      (["leads", "contacts", "companies"] as const).map((type) => [
+        `GET /api/v4/${type}/notes`,
+        (call: FakeCall) => {
+          const kinds = valuesOf(call, "filter[note_type]")
+          const all = updatedIn(call, data.notes[type], valuesOf).filter(
+            (one) => !kinds.length || kinds.includes(one.note_type),
+          )
+          return page(call, "notes", all, href(`/api/v4/${type}/notes`))
+        },
+      ]),
+    ),
+    ...Object.fromEntries(
+      (["leads", "contacts", "companies"] as const).flatMap((type) => [
+        [`GET /api/v4/${type}/notes/{id}`, (_: FakeCall, ids: Record<string, string>) => one(data.notes[type], ids.id)],
+        // events-and-notes, "Adding notes": each new note's id, its record and the `request_id` sent or its index.
+        [
+          `POST /api/v4/${type}/notes`,
+          (call: FakeCall) => {
+            const added = (call.body as Json[]).map((given, index) => {
+              const now = seconds()
+              const note: FakeNote = {
+                id: ++nextNote,
+                entity_id: Number(given.entity_id),
+                created_by: user,
+                updated_by: user,
+                created_at: now,
+                updated_at: now,
+                responsible_user_id: user,
+                group_id: 0,
+                note_type: String(given.note_type ?? "common"),
+                params: (given.params ?? {}) as Json,
+                account_id: 31000001,
+              }
+              data.notes[type].push(note)
+              return { id: note.id, entity_id: note.entity_id, request_id: String(given.request_id ?? index) }
+            })
+            return new Response(
+              JSON.stringify({
+                _links: { self: { href: href(`/api/v4/${type}/notes`) } },
+                _embedded: { notes: added },
+              }),
+              { headers: { "content-type": "application/hal+json" } },
+            )
+          },
+        ],
+      ]),
+    ),
+  }
+}

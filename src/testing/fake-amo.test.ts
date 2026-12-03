@@ -3,6 +3,7 @@ import { BODY_FIELDS, ENTITY_TYPES, EXTRA_OPERATIONS, LIMITS, WITH_VALUES } from
 import { OPERATIONS } from "../amo/operation.js"
 import { ROUTES } from "../amo/routes.js"
 import { FAKE_ORIGIN, FAKE_TOKEN, fakeAmo } from "./fake-amo.js"
+import { KOMMO_SCHEMAS } from "./kommo-schemas.js"
 
 const empty = () => new Response(null, { status: 204 })
 
@@ -171,6 +172,8 @@ describe("contract: every route the CLI calls is in the spec or the allow-list",
     for (const page of pages) expect(page).toMatch(/^https:\/\/www\.amocrm\.ru\/developers\/content\/crm_platform\//)
     for (const route of Object.keys(WITH_VALUES)) expect([route, names.has(route)]).toEqual([route, true])
     for (const one of EXTRA_OPERATIONS) expect(names.has(one.name.replace("{entity_type}", "leads"))).toBe(true)
-    expect(EXTRA_OPERATIONS.length + Object.keys(WITH_VALUES).length + Object.keys(BODY_FIELDS).length).toBe(12)
+    expect(EXTRA_OPERATIONS.length + Object.keys(WITH_VALUES).length + Object.keys(BODY_FIELDS).length).toBe(13)
+    for (const one of Object.values(BODY_FIELDS))
+      for (const name of one.operations ?? []) expect([name, KOMMO_SCHEMAS[name] !== undefined]).toEqual([name, true])
   })
 })

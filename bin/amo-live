@@ -6,9 +6,9 @@
 #
 #   bin/amo-live <account> --host https://example.amocrm.ru            # syncs into the throwaway store and reads
 #   bin/amo-live <account> --host https://example.amocrm.ru --write    # also creates one deal "WireCat test …",
-#                           # renames, moves and closes it as lost, syncs again and asks the account that no open
-#                           # test deal is left; when every step passed, appends the version and commit to
-#                           # docs/dev/live-checks.txt, which bin/release checks
+#                           # renames it, adds a note, moves and closes it as lost, syncs again and asks the
+#                           # account that no open test deal is left; when every step passed, appends the
+#                           # version and commit to docs/dev/live-checks.txt, which bin/release checks
 #   AMO_KEYRING_ACCOUNT=<account> AMO_HOST=https://example.amocrm.ru bin/amo-live [--write]
 #   AMO_NONADMIN_ACCOUNT=<account2> …    # also checks a non-administrator's token on the same account
 #
@@ -321,6 +321,20 @@ deal=$(amo deals create --title "$title" --pipeline "$pipeline" --json | value i
 echo "created $deal: $title"
 step deals show "$deal" --json=ref,title,stage,status,assignee
 step deals update "$deal" --title "$title (renamed)" --json=operation_id,deal.title
+# A note through `activities create comment`, read back from the account by its id. amoCRM deletes no deal through
+# the API, so the note stays on the test deal, which is closed as lost below.
+printf '\n== amo live activities create comment\n'
+# A refusal's JSON goes to stderr, among warnings: the last JSON line is the answer.
+wrote=$({ amo activities create comment --subject "$deal" --text "$title note" --json 2>&1 || true; } |
+  grep '^{"' | tail -n 1 || true)
+note=$(printf '%s' "$wrote" | value item.activity.external_id)
+if [[ "$note" =~ ^note:leads:([0-9]+)$ ]]; then
+  echo "wrote $note"
+  kept=$(api "GET /api/v4/leads/notes/${BASH_REMATCH[1]}" | value item.result.params.text)
+  if [ "$kept" = "$title note" ]; then echo "ok: the account holds the note's text"; else
+    fail "the account answered note ${BASH_REMATCH[1]} without its text"
+  fi
+else fail "activities create comment answered no note: $(printf '%s' "$wrote" | value error.code)"; fi
 # Not the first stage: amoCRM keeps it for unsorted requests, and a new deal lands in the next one.
 at=$(amo deals show "$deal" --json 2>/dev/null | value item.stage)
 next=$(printf '%s' "$stages" | node -e '
