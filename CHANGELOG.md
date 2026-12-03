@@ -2,6 +2,59 @@
 
 Notable changes to `@wirecat/amo-cli`. One section per version, newest first.
 
+## 0.8.1 — 03.12.2026
+
+### Added
+
+- **`search all --quick`** finds words and word starts only, for typing as you go: no meaning, no typo fixes, and it
+  writes nothing. Built on @wirecat/cli-core 3.6.0 and @wirecat/cli-base 3.1.4 (were 3.4.1 and 2.1.1).
+- `activities create comment` adds a note to a deal, a contact or a company (`POST /api/v4/<type>/notes`, a `common`
+  note). A note is on one record, so `--subject` is given once. It is read back under the id a sync gives it, so the
+  copy holds it once. `cli-core`'s CRM writer and `wcat` now see that `amo` writes comments.
+
+### Fixed
+
+- **Times show in your own time zone, with the offset.** Text output printed stored times in UTC with no mark, so a
+  task due at 00:30 in Madrid read as the day before. It now prints the computer's zone, as `2026-01-15 00:30 +01:00`,
+  and a `--compact` row prints the whole date with its year and offset instead of `06-10 12:33`. A `--json` answer
+  keeps every UTC field and adds `<field>_local` beside it, with the zone in `meta.timezone`. Built on
+  @wirecat/cli-core 3.9.0 and @wirecat/cli-base 3.2.1 (were 3.6.0 and 3.1.4).
+- **`--help` and `commands` are shorter for agents.** The first `--help` screen points to `amo skill show` first, and a
+  `commands` list or group help that grows too large prints an index of its groups instead.
+- **A search never writes to the local store**, so a store this CLI may not write is searched too. A command that
+  writes indexes what it stored when it closes the store.
+- **`session end` after `session start --credential-storage file` deletes `credentials.json`** when it held the last
+  sign-in. It was left behind as `{}`. A file that still holds another profile's sign-in is kept.
+- **The release checks keep passing after 2026-12-11.** cli-base 2.x's audit named shared differences due on
+  2026-11-27, which cli-base 3.1.4 has reviewed.
+- **The skill sends "find a deal by what its notes say" to `wcat search all`.** It said wcat matches CRM records by
+  title only; wcat finds a deal by the words of its activities too, and by their meaning once
+  `amo <profile> sync --embed` has built their vectors. `amo`'s own `search all` stays the fallback without wcat, and
+  the CRM's custom fields are searched only by `amo`.
+- **The skill sends every read of the synced CRM to `wcat` first.** An agent picks one skill by its description, and
+  the old one claimed every amoCRM question for `amo`. The description now keeps `amo` for syncing, changing records
+  and setup, and sends "how does a deal stand, what is open, who is this client, what was said" to `wcat search all`,
+  `wcat deals list` and `wcat deals context`. `amo`'s own search and reads stay the fallback without wcat.
+- **The agent skill is a 6 KB core that sends searches to `wcat` first.** `SKILL.md` keeps what amo does, the profile
+  rule, the usual read in six steps, the write boundaries and the mistakes agents made in tests; the detail stays in
+  `references/`. It says `wcat search all` searches the CRM together with mail, chats and notes, and that `amo`'s own
+  `search all` is the one that finds deals by what their notes and tasks mean.
+- `api call POST /api/v4/<type>/notes` also checks `activities.create`, so denying it stops a note on every path.
+- **A token amo cannot send no longer reads as "could not reach amoCRM".** A token with a character an HTTP header
+  cannot carry, such as a line break or a non-Latin letter, now fails before any request with `configuration_error`
+  (`account.token-unsendable`): copy the token again and run `session start`.
+
+### Security
+
+- **Search by meaning no longer lets ONNX Runtime report to Microsoft** (cli-core 3.4.1, was 3.2.0). Microsoft's ONNX
+  Runtime runs the meaning models once a WireCat tool's `models download` placed them. Its usage telemetry is on by
+  default: on Linux and macOS it kept a device id and an event queue in
+  `~/.cache/Microsoft/DeveloperTools/.onnxruntime/` (macOS:
+  `~/Library/Application Support/Microsoft/DeveloperTools/.onnxruntime/`) and sent usage events to Microsoft. amo
+  now turns it off before the runtime loads. A folder written before this release stays until you delete it. Measured
+  before and after in
+  [cli-testing](https://github.com/WireCatLabs/cli-testing/blob/main/performance/search/onnx-telemetry/README.md).
+
 ## 0.8.0 — 30.11.2026
 
 ### Fixed
