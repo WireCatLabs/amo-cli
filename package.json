@@ -1,6 +1,6 @@
 {
   "name": "@wirecat/amo-cli",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Read and change an amoCRM or Kommo account's CRM — deals, contacts, companies — from the terminal, scripts and AI agents",
   "license": "Apache-2.0",
   "author": "Viacheslav Ptsarev",
@@ -62,7 +62,7 @@
   },
   "dependencies": {
     "@wirecat/cli-base": "3.2.5",
-    "@wirecat/cli-core": "3.12.0",
+    "@wirecat/cli-core": "3.12.4",
     "commander": "15.0.0",
     "valibot": "1.5.0"
   },
