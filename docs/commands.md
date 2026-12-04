@@ -862,6 +862,7 @@ amo activities create <kind> [options]
 | `--subject <ref>` | a record it is on: deal:<id>, person:<id> or organization:<id> as a list or deals show gives it, or person:crm:<id> or organization:crm:<id> by the CRM's id as people list and organizations list print it; repeat it for more. Default: ``. |
 | `--title <title>` | a task's title, needed for a task; a comment's title where the CRM keeps one. |
 | `--text <text>` | a comment's text, needed for a comment; a task's description. |
+| `--text-file <path>` | read the text from this file; - reads stdin. |
 | `--due <time>` | a task's deadline: an ISO 8601 time, a date (its end), today, or 2h, 3d from now; in your time zone. |
 | `--owner <user>` | the CRM user a task is assigned to; anyone but the sign-in's own user checks crm.assign-others. |
 
