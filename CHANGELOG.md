@@ -2,6 +2,14 @@
 
 Notable changes to `@wirecat/amo-cli`. One section per version, newest first.
 
+## 0.8.2 — 04.12.2026
+
+### Fixed
+
+- **amo moves to cli-core 3.12.0 and cli-base 3.2.5.** A sync run by WireCat Desktop prints its progress, and the
+  local store moves to version 89, which adds notifications. Every WireCat tool moves to this version together: a
+  tool on an older cli-core cannot read a store a newer one has moved.
+
 ## 0.8.1 — 03.12.2026
 
 ### Added
