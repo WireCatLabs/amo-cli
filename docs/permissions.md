@@ -40,9 +40,9 @@ sends nothing.
 ## What a new profile allows
 
 - **Allowed:** what `amo`'s own commands read, such as deals, contacts, companies, pipelines, fields, users, tasks and
-  events, creating, changing, moving and closing deals, contacts and companies, and adding a note with
-  `activities create comment` (`activities.create`). A note through `api call` asks first, and checks
-  `activities.create` too.
+  events, creating, changing, moving and closing deals, contacts and companies, adding a note or a task with
+  `activities create` (`activities.create`), and completing a task with `activities close` (`activities.close`). A
+  note or a task through `api call` asks first, and checks those keys too.
 - **Asks first:** every other read, such as notes or unsorted, other writes, and every delete.
 - **Denied, reads too:** conversations, chats, Salesbots, webhooks, widgets, website buttons, calls, and switching users
   on or off.

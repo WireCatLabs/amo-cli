@@ -55,9 +55,11 @@ const valuesOf = (raw: Raw) => {
   const emails: string[] = []
   const contactTypes: Record<string, string> = {}
   const custom: Record<string, unknown> = {}
+  let website: string | null = null
   for (const field of rawsOf(raw.custom_fields_values)) {
     const code = id(field.field_id)
     const values = rawsOf(field.values)
+    if (field.field_code === "WEB") website ??= values.map((one) => siteOf(one.value)).find(Boolean) ?? null
     const holds = holdsOf({ type: field.field_type, code: field.field_code })
     if (holds) {
       for (const one of values) {
@@ -74,7 +76,19 @@ const valuesOf = (raw: Raw) => {
     const read = values.map((one) => (list ? id(one.enum_id) : one.value)).filter((one) => one !== null)
     custom[code] = MULTIPLE.has(String(field.field_type)) ? read : (read[0] ?? null)
   }
-  return { phones, emails, contactTypes, custom }
+  return { phones, emails, contactTypes, custom, website }
+}
+
+/** A website as its bare origin: never a path or query a token could sit in. */
+const siteOf = (value: unknown): string | null => {
+  const raw = text(value)
+  if (!raw) return null
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
+    if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password)
+      return `${url.protocol}//${url.host}`
+  } catch {}
+  return null
 }
 
 const metadataOf = (custom: Record<string, unknown>, fields: readonly CrmField[]) =>
@@ -154,11 +168,13 @@ export const toPerson = (raw: Raw, fields: readonly CrmField[]): CrmPerson => {
 }
 
 export const toOrganization = (raw: Raw, fields: readonly CrmField[]): CrmOrganization => {
-  const { phones, emails, contactTypes, custom } = valuesOf(raw)
+  const { phones, emails, contactTypes, custom, website } = valuesOf(raw)
   const people = fieldOf(raw._embedded, "contacts")
   return {
     externalId: id(raw.id) ?? "",
     name: text(raw.name) ?? "",
+    // The company's own site, which cli-core's company merge reads; the standard field's code is WEB.
+    ...(website ? { website } : {}),
     ...(phones.length ? { phones } : {}),
     ...(emails.length ? { emails } : {}),
     ...(Object.keys(contactTypes).length ? { contactTypes } : {}),

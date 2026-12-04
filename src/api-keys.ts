@@ -116,6 +116,14 @@ export const commandKeysOf = (operation: Operation, body?: unknown): string[] =>
       owned === "deals" && recordsOf(body).some((one) => one.status_id !== undefined || one.pipeline_id !== undefined)
     return [`${owned}.update`, ...(moves ? ["deals.move"] : []), ...(closes ? ["deals.close"] : [])]
   }
+  // A task created already done is a close too, as a deal created won or lost is.
+  if (noun === "tasks" && operation.method === "POST" && rest.length === 0)
+    return [
+      "activities.create",
+      ...(recordsOf(body).some((one) => one.is_completed === true) ? ["activities.close"] : []),
+    ]
+  // A raw edit completes a task as `activities close` does, or changes it in any other way.
+  if (noun === "tasks" && operation.method === "PATCH" && (rest.length === 0 || record)) return ["activities.close"]
   if (operation.method !== "GET") return []
   if (noun === "leads" && rest[0] === "pipelines")
     return [rest.includes("statuses") ? "stages.list" : rest.length > 1 ? "pipelines.show" : "pipelines.list"]

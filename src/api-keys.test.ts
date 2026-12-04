@@ -116,7 +116,10 @@ describe("command keys a raw call does the same as", () => {
     ["GET /api/v4/users", undefined, ["users.list"]],
     ["GET /api/v4/users/1", undefined, ["users.show"]],
     ["GET /api/v4/contacts/custom_fields", undefined, ["fields.list"]],
-    ["POST /api/v4/tasks", [{ text: "x" }], []],
+    ["POST /api/v4/tasks", [{ text: "x" }], ["activities.create"]],
+    ["POST /api/v4/tasks", [{ text: "x", is_completed: true }], ["activities.create", "activities.close"]],
+    ["PATCH /api/v4/tasks", [{ id: 1, is_completed: true }], ["activities.close"]],
+    ["PATCH /api/v4/tasks/1", { text: "x" }, ["activities.close"]],
   ])("%s", (raw, body, keys) => {
     expect(commandKeysOf(op(raw), body)).toEqual(keys)
   })

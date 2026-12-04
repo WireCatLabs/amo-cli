@@ -125,7 +125,7 @@ describe("the fake account refuses what amoCRM refuses", () => {
   it("refuses a body where the operation takes none, and a write it has no answer for", async () => {
     const account = fakeAmo()
     expect((await get(account, "/api/v4/leads/pipelines", { method: "GET", body: "{}" })).status).toBe(400)
-    expect((await get(account, "/api/v4/tasks", { method: "POST", body: "[]" })).status).toBe(501)
+    expect((await get(account, "/api/v4/leads/unsorted/forms", { method: "POST", body: "[]" })).status).toBe(501)
     expect((await get(account, "/api/v4/leads", { method: "PATCH", body: '{"id":1}' })).status).toBe(400)
     expect((await get(account, "/api/v4/leads", { method: "PATCH", body: '[{"id":999}]' })).status).toBe(404)
     expect((await get(account, "/api/v4/leads/999")).status).toBe(404)

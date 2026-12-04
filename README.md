@@ -69,9 +69,8 @@ Agent:  (runs amo work deals move deal:12 "Negotiation")
 - **Free and open source.** Apache 2.0.
 
 How it compares with other amoCRM and Kommo tools and MCP servers:
-[the comparison](https://wirecat.dev/en/docs/amo/compare). Another tool fits better when an agent should set tasks
-by itself. In `amo` that takes `api call`, which you run yourself after you allow it. Notes have their own command,
-`activities create comment`.
+[the comparison](https://wirecat.dev/en/docs/amo/compare). Notes and tasks have their own commands:
+`activities create comment`, `activities create task` and `activities close`.
 
 ## Quick start
 

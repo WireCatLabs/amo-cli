@@ -6,7 +6,8 @@
 #
 #   bin/amo-live <account> --host https://example.amocrm.ru            # syncs into the throwaway store and reads
 #   bin/amo-live <account> --host https://example.amocrm.ru --write    # also creates one deal "WireCat test …",
-#                           # renames it, adds a note, moves and closes it as lost, syncs again and asks the
+#                           # renames it, adds a note and a task, completes the task, moves the deal and closes it
+#                           # as lost, syncs again and asks the
 #                           # account that no open test deal is left; when every step passed, appends the
 #                           # version and commit to docs/dev/live-checks.txt, which bin/release checks
 #   AMO_KEYRING_ACCOUNT=<account> AMO_HOST=https://example.amocrm.ru bin/amo-live [--write]
@@ -305,6 +306,19 @@ if [ -n "$other" ]; then
   unset other
 fi
 
+# A company's website is read from the field coded WEB: the account must have one, of type url.
+printf '\n== company website field\n'
+web=$(api "GET /api/v4/companies/custom_fields" --params '{"limit":250}' | node -e '
+  let s = ""
+  process.stdin.on("data", (d) => (s += d)).on("end", () => {
+    let j = {}
+    try { j = JSON.parse(s) } catch {}
+    const fields = j.item?.result?._embedded?.custom_fields ?? []
+    console.log(fields.filter((one) => one.type === "url").map((one) => one.code ?? "no-code").join(","))
+  })')
+echo "company url fields by code: ${web:-none}"
+[[ ",$web," == *",WEB,"* ]] || fail "no company field coded WEB of type url: amo reads no company website"
+
 if [ -z "$write" ]; then
   [ "$failed" = 0 ] || exit 1
   echo "read-only run passed; the release record needs bin/amo-live --write"
@@ -335,6 +349,24 @@ if [[ "$note" =~ ^note:leads:([0-9]+)$ ]]; then
     fail "the account answered note ${BASH_REMATCH[1]} without its text"
   fi
 else fail "activities create comment answered no note: $(printf '%s' "$wrote" | value error.code)"; fi
+# A task as a recording rule sends it: a title and no --due, so the deadline is the end of today. amoCRM's API v4 has
+# no task delete (tasks-api), so `activities close` completes it and it stays on the test deal, done.
+printf '\n== amo live activities create task, then activities close\n'
+wrote=$({ amo activities create task --subject "$deal" --title "$title task" --json 2>&1 || true; } |
+  grep '^{"' | tail -n 1 || true)
+task=$(printf '%s' "$wrote" | value item.activity.external_id)
+if [[ "$task" =~ ^task:([0-9]+)$ ]]; then
+  id=${BASH_REMATCH[1]}
+  echo "wrote $task, kind $(printf '%s' "$wrote" | value item.activity.kind), due $(printf '%s' "$wrote" |
+    value item.activity.due_at)"
+  held=$(api "GET /api/v4/tasks/$id")
+  echo "the account holds task $id with task_type_id $(printf '%s' "$held" | value item.result.task_type_id)"
+  [ "$(printf '%s' "$held" | value item.result.text)" = "$title task" ] ||
+    fail "the account answered task $id without its text"
+  step activities close "$task" --json=activity.external_id,activity.done
+  [ "$(api "GET /api/v4/tasks/$id" | value item.result.is_completed)" = true ] ||
+    fail "task $id is not completed in the account"
+else fail "activities create task answered no task: $(printf '%s' "$wrote" | value error.code)"; fi
 # Not the first stage: amoCRM keeps it for unsorted requests, and a new deal lands in the next one.
 at=$(amo deals show "$deal" --json 2>/dev/null | value item.stage)
 next=$(printf '%s' "$stages" | node -e '

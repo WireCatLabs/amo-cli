@@ -144,7 +144,62 @@ export const activityHandlers = (
   { href, page, valuesOf, one, seconds, user }: Lists,
 ): Record<string, Handler> => {
   let nextNote = 800
+  let nextTask = 900
+  const tasksAnswer = (done: Json[]) =>
+    new Response(JSON.stringify({ _links: { self: { href: href("/api/v4/tasks") } }, _embedded: { tasks: done } }), {
+      headers: { "content-type": "application/hal+json" },
+    })
   return {
+    "GET /api/v4/tasks/{id}": (_, ids) => one(data.tasks, ids.id),
+    // tasks-api, "Adding tasks": `text` and `complete_till` required, the token's user by default; type 1 when left out.
+    "POST /api/v4/tasks": (call) => {
+      const given = call.body as Json[]
+      if (given.some((task) => typeof task.text !== "string" || typeof task.complete_till !== "number"))
+        return new Response(JSON.stringify({ title: "Bad Request", status: 400, detail: "text and complete_till" }), {
+          status: 400,
+          headers: { "content-type": "application/problem+json" },
+        })
+      const added = given.map((task, index) => {
+        const now = seconds()
+        const made: FakeTask = {
+          id: ++nextTask,
+          created_by: user,
+          updated_by: user,
+          created_at: now,
+          updated_at: now,
+          responsible_user_id: Number(task.responsible_user_id ?? user),
+          group_id: 0,
+          entity_id: Number(task.entity_id),
+          entity_type: task.entity_type as Entity,
+          duration: 0,
+          is_completed: false,
+          task_type_id: Number(task.task_type_id ?? 1),
+          text: String(task.text),
+          result: [],
+          complete_till: Number(task.complete_till),
+          account_id: 31000001,
+        }
+        data.tasks.push(made)
+        return { id: made.id, request_id: String(task.request_id ?? index) }
+      })
+      return tasksAnswer(added)
+    },
+    "PATCH /api/v4/tasks": (call) => {
+      const given = call.body as Json[]
+      const found = given.map((task) => data.tasks.find((one) => one.id === Number(task.id)))
+      if (found.some((task) => task === undefined)) return one([], "0")
+      // tasks-api: "Для завершения задачи необходимо передать свойство result и is_completed".
+      if (given.some((task) => task.is_completed === true && !(task.result as { text?: unknown } | undefined)?.text))
+        return new Response(JSON.stringify({ title: "Bad Request", status: 400, detail: "result" }), {
+          status: 400,
+          headers: { "content-type": "application/problem+json" },
+        })
+      for (const [at, task] of given.entries()) {
+        const { id: _id, ...rest } = task
+        Object.assign(found[at] as FakeTask, rest, { updated_at: seconds(), updated_by: user })
+      }
+      return tasksAnswer(found.map((task) => ({ id: task?.id ?? 0, updated_at: task?.updated_at ?? 0 })))
+    },
     "GET /api/v4/tasks": (call) => {
       const type = call.query["filter[entity_type]"]?.[0]
       const entities = valuesOf(call, "filter[entity_id]")

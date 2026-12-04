@@ -82,8 +82,8 @@ Agent:  (runs amo work deals move deal:12 "Negotiation")
 - **amoCRM and Kommo, as many accounts as you need.** Each account is a profile you name in the command.
 - **Free and open source.** Apache 2.0.
 
-Another tool fits better when an agent should set tasks by itself. `amo` writes those only through `api call`, which
-you run yourself after you allow it. Notes have their own command, `activities create comment`.
+Notes and tasks have their own commands: `activities create comment`, `activities create task` and
+`activities close`.
 
 ## What it can do
 

@@ -24,7 +24,8 @@ const ON: Record<string, CrmKind> = { leads: "deal", contacts: "person", compani
 /** tasks-api: `task_type_id` 1 is a call, 2 a meeting; the account's own types are tasks. */
 const TASK_KINDS: Record<string, CrmActivityKind> = { "1": "call", "2": "meeting" }
 
-const taskOf = (raw: Raw): CrmActivity | null => {
+/** A task as the sync and `activities create task` both keep it, under one id. */
+export const taskOf = (raw: Raw): CrmActivity | null => {
   const externalId = id(raw.id)
   const entity = id(raw.entity_id)
   const kind = ON[String(raw.entity_type)]
