@@ -168,6 +168,16 @@ describe("activities create comment", () => {
     ])
   })
 
+  it("reads the note's text from stdin with --text-file -", async () => {
+    const { account, ref } = await synced()
+    const argv = ["work", "activities", "create", "comment", "--subject", ref(LEAD), "--text-file", "-", "--json"]
+    const ran = await amo(argv, { account, stdin: TEXT })
+    expect([ran.code, ran.err]).toEqual([0, ""])
+    expect(posted(account).map(({ body }) => body)).toEqual([
+      [{ entity_id: LEAD, note_type: "common", params: { text: TEXT } }],
+    ])
+  })
+
   it("adds a note to a contact by amoCRM's id", async () => {
     const { account } = await synced()
     const ran = await amo(comment([`person:crm:${CONTACT}`]), { account })
