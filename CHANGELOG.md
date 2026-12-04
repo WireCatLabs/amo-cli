@@ -7,7 +7,8 @@ Notable changes to `@wirecat/amo-cli`. One section per version, newest first.
 ### Fixed
 
 - **An amoCRM company joins the same company from mail and other tools.** amo moves to cli-core 3.12.4, which at the
-  end of a sync merges companies that share a website domain, a company e-mail domain or a tax id.
+  end of a sync merges companies that share a company e-mail domain. An amoCRM company's website is not read for
+  this yet.
 
 ## 0.8.2 — 04.12.2026
 
