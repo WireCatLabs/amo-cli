@@ -16,21 +16,21 @@ import {
   foldFieldName,
   optionOf,
 } from "@wirecat/cli-core"
-import { type AmoKind, ENTITIES } from "../amo/routes.js"
+import { type AmoKind, ENTITIES, ROUTES } from "../amo/routes.js"
 import type { AmoTransport } from "../amo/transport.js"
-import { noteOf } from "./activities.js"
+import { noteOf, taskOf } from "./activities.js"
 import { LOST, type Raw, WON } from "./records.js"
 import type { AmoCrmSource } from "./source.js"
 
 /**
  * amoCRM's API v4 has no call that deletes a lead (the Kommo reference lists create, update and complex only), so
  * `deals delete` is not offered. No write carries an idempotency key: `request_id` is echoed, not stored (companies-api).
- * A comment is a `common` note (events-and-notes).
+ * A comment is a `common` note (events-and-notes); a task is a task (tasks-api), which the API completes but never deletes.
  */
 export const AMO_WRITES: CrmWriteCapabilities = {
   kinds: ["deal", "person", "organization"],
   verbs: ["create", "update", "move", "close"],
-  activities: ["comment"],
+  activities: ["comment", "task"],
   idempotent: false,
 }
 
@@ -65,19 +65,50 @@ const numericId = (value: string, param: string) => {
 const activityRefused = (message: string, param: string) =>
   new CliError("validation_error", message, { reason: "crm.activity-field", sent: false, param })
 
-/** A note belongs to one deal, contact or company (events-and-notes: `entity_id`): one per call, as Attio's. */
-const noteTarget = (draft: CrmActivityDraft) => {
-  if (draft.subject !== undefined) throw activityRefused("an amoCRM note has no title; leave out --title", "--title")
+/** A note or a task belongs to one deal, contact or company (`entity_id`): one per call, as Attio's. */
+const targetOf = (draft: CrmActivityDraft, what: string) => {
   const [target, ...more] = draft.on
   if (!target || more.length > 0)
     throw activityRefused(
-      "an amoCRM note is on one record: give --subject once, and write again for another",
+      `an amoCRM ${what} is on one record: give --subject once, and write again for another`,
       "--subject",
     )
   const entity = ENTITIES[target.kind as AmoKind]
-  if (!entity) throw activityRefused("an amoCRM note goes on a deal, a contact or a company", "--subject")
+  if (!entity) throw activityRefused(`an amoCRM ${what} goes on a deal, a contact or a company`, "--subject")
   return { entity, entityId: numericId(target.externalId, "--subject") }
 }
+
+const noteTarget = (draft: CrmActivityDraft) => {
+  if (draft.subject !== undefined) throw activityRefused("an amoCRM note has no title; leave out --title", "--title")
+  return targetOf(draft, "note")
+}
+
+/** The end of today on this computer's clock: amoCRM needs a deadline, and a recording's task often has none. */
+const endOfToday = (now: number) => {
+  const day = new Date(now)
+  day.setHours(23, 59, 59, 999)
+  return day.getTime()
+}
+
+/**
+ * tasks-api: `text` and `complete_till` are required, so the title is the text. `task_type_id` is left out: amoCRM
+ * gives it its default type, which the sync reads back as it reads any other.
+ */
+const taskBody = (draft: CrmActivityDraft, now: number): Raw => {
+  if (draft.body !== undefined)
+    throw activityRefused("an amoCRM task keeps one text: give it as --title, and leave out --text", "--text")
+  const { entity, entityId } = targetOf(draft, "task")
+  return {
+    entity_id: entityId,
+    entity_type: entity.name,
+    text: draft.subject ?? "",
+    complete_till: Math.floor((draft.dueAt ?? endOfToday(now)) / 1000),
+    ...(draft.assignee ? { responsible_user_id: numericId(draft.assignee, "--owner") } : {}),
+  }
+}
+
+/** The result amoCRM needs to complete a task (tasks-api: `is_completed` and `result`). */
+const DONE_RESULT = "Done"
 
 type Custom = NonNullable<CrmFields["custom"]>
 
@@ -102,7 +133,11 @@ const refuseStandard = (custom: Custom | undefined) => {
  * Core's write port over API v4: a mass PATCH or POST of one record (leads-api), sent once (the transport retries a
  * write only on a refused rate), then the record read back whole, as core's store wants it.
  */
-export const amoCrmWriter = (account: () => AmoTransport, source: AmoCrmSource): CrmWriter => {
+export const amoCrmWriter = (
+  account: () => AmoTransport,
+  source: AmoCrmSource,
+  now: () => number = Date.now,
+): CrmWriter => {
   const dealOf = async (given: CrmFields, create: boolean): Promise<Raw> => {
     refuseStandard(given.custom)
     if (given.people !== undefined) throw refused("amo does not set the contacts on a deal yet")
@@ -271,9 +306,51 @@ export const amoCrmWriter = (account: () => AmoTransport, source: AmoCrmSource):
     )
   }
 
+  /** The task as the sync keeps it: a write that went through must never read as a failed one, or the owner repeats it. */
+  const taskBack = async (id: string, options: CrmWriteOptions): Promise<CrmActivity> => {
+    let failure: unknown
+    try {
+      const { body: raw } = await account().request({ route: ROUTES.task, ids: { id } })
+      const found = crmValues.isRaw(raw) ? taskOf(raw) : null
+      if (found) return found
+    } catch (error) {
+      failure = error
+    }
+    throw new CliError(
+      "invalid_response",
+      `amoCRM wrote task ${id}, but reading it back failed${isCliError(failure) ? ` (${failure.code})` : ""}; ` +
+        "run sync to store it — do not write it again",
+      { operation_id: options.operationId, external_id: `task:${id}`, sent: true },
+    )
+  }
+
+  const createTask = async (draft: CrmActivityDraft, options: CrmWriteOptions): Promise<CrmActivity> => {
+    const { body } = await account().request({ route: ROUTES.createTasks, body: [taskBody(draft, now())] })
+    const created = crmValues.id(
+      crmValues.rawsOf(crmValues.fieldOf(crmValues.fieldOf(body, "_embedded"), "tasks"))[0]?.id,
+    )
+    if (created === null)
+      throw new CliError("invalid_response", "amoCRM answered the new task without its id; run sync first", {
+        operation_id: options.operationId,
+        sent: true,
+      })
+    return taskBack(created, options)
+  }
+
   return {
     provider: "amocrm",
-    createActivity: createNote,
+    createActivity: (draft, options) =>
+      draft.kind === "task" ? createTask(draft, options) : createNote(draft, options),
+    async completeActivity(externalId, options) {
+      // The bare number too, as the command's own example `activities close 42` gives it.
+      const id = /^(?:task:)?(\d{1,20})$/.exec(externalId)?.[1]
+      if (!id) throw activityRefused("only an amoCRM task is closed, by its id task:<n>", "<task>")
+      await account().request({
+        route: ROUTES.updateTasks,
+        body: [{ id: Number(id), is_completed: true, result: { text: DONE_RESULT } }],
+      })
+      return taskBack(id, options)
+    },
     capabilities: AMO_WRITES,
     async create(kind, draft, options) {
       const fields = await bodyOf(kind, draft, true)

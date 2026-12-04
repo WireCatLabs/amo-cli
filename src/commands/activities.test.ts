@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
-import { FAKE_USER_ID, type FakeAmo, fakeAmo } from "../testing/fake-amo.js"
+import { FAKE_COLLEAGUE_ID, FAKE_USER_ID, type FakeAmo, fakeAmo } from "../testing/fake-amo.js"
 import { amo, synced } from "../testing/harness.js"
 
 type Item = Record<string, unknown>
@@ -33,6 +33,123 @@ const comment = (subjects: string[], ...more: string[]) => [
 ]
 
 const posted = (fake: FakeAmo) => fake.calls.filter((one) => one.method === "POST" && one.path.endsWith("/notes"))
+
+const TITLE = "Example: send the offer"
+const task = (subject: string, ...more: string[]) => [
+  "work",
+  "activities",
+  "create",
+  "task",
+  "--subject",
+  subject,
+  "--title",
+  TITLE,
+  ...more,
+  "--json",
+]
+const tasksSent = (fake: FakeAmo, method: string) =>
+  fake.calls.filter((one) => one.method === method && one.path === "/api/v4/tasks")
+const firstTask = (fake: FakeAmo) => ((tasksSent(fake, "POST")[0]?.body ?? []) as Item[])[0] ?? {}
+
+describe("activities create task and activities close", () => {
+  it("adds a task to a deal with the title as its text and the date's end as its deadline", async () => {
+    const { account, ref } = await synced()
+    const ran = await amo(task(ref(LEAD), "--due", "2026-12-20"), { account })
+    expect([ran.code, ran.err]).toEqual([0, ""])
+    const body = firstTask(account)
+    expect(body).toMatchObject({ entity_id: LEAD, entity_type: "leads", text: TITLE })
+    expect(body).not.toHaveProperty("task_type_id")
+    expect(new Date(Number(body.complete_till) * 1000).getDate()).toBe(20)
+    expect(item(ran).activity).toMatchObject({
+      external_id: "task:901",
+      subject: TITLE,
+      done: false,
+      on: [{ kind: "deal", external_id: String(LEAD) }],
+    })
+  })
+
+  it("gives a task without --due the end of today, as a recording's task often has no date", async () => {
+    const { account } = await synced()
+    const ran = await amo(task(`person:crm:${CONTACT}`), { account })
+    expect(ran.code).toBe(0)
+    const body = firstTask(account)
+    expect(body).toMatchObject({ entity_type: "contacts", entity_id: CONTACT })
+    const due = new Date(Number(body.complete_till) * 1000)
+    expect([due.toDateString(), due.getHours(), due.getMinutes(), due.getSeconds()]).toEqual([
+      new Date().toDateString(),
+      23,
+      59,
+      59,
+    ])
+  })
+
+  it("refuses --text and a second --subject before anything is sent", async () => {
+    const { account, ref } = await synced()
+    expect(error(await amo(task(ref(LEAD), "--text", "more"), { account }))).toMatchObject({ param: "--text" })
+    const two = await amo(task(ref(LEAD), "--subject", `person:crm:${CONTACT}`), { account })
+    expect(error(two)).toMatchObject({ param: "--subject" })
+    expect(account.writes()).toBe(0)
+  })
+
+  it("stores the task under the id a later sync reads it by, and closes it with a result", async () => {
+    const { account, ref } = await synced()
+    expect((await amo(["work", "config", "set", SETTING, "on", "--json"], { account })).code).toBe(0)
+    const made = await amo(task(ref(LEAD)), { account })
+    expect(item(made).stored).toBe(true)
+    expect((await amo(["work", "sync", "--json"], { account })).code).toBe(0)
+    const shown = item(await amo(["work", "deals", "show", ref(LEAD), "--json"], { account }))
+    expect((shown.activities as Item[]).filter((one) => one.subject === TITLE)).toHaveLength(1)
+    const closed = await amo(["work", "activities", "close", "task:901", "--json"], { account })
+    expect([closed.code, closed.err]).toEqual([0, ""])
+    expect(item(closed).activity).toMatchObject({ external_id: "task:901", done: true })
+    const bare = await amo(["work", "activities", "close", "601", "--json"], { account })
+    expect(item(bare).activity).toMatchObject({ external_id: "task:601", done: true })
+    expect(tasksSent(account, "PATCH").map((one) => one.body)).toEqual([
+      [{ id: 901, is_completed: true, result: { text: "Done" } }],
+      [{ id: 601, is_completed: true, result: { text: "Done" } }],
+    ])
+  })
+
+  it("assigns the task to --owner, which checks crm.assign-others", async () => {
+    const { account, ref } = await synced()
+    permit({ "crm.assign-others": "allow" })
+    const ran = await amo(task(ref(LEAD), "--owner", String(FAKE_COLLEAGUE_ID)), { account })
+    expect([ran.code, ran.err]).toEqual([0, ""])
+    expect(firstTask(account)).toMatchObject({ responsible_user_id: FAKE_COLLEAGUE_ID })
+  })
+
+  it("a task made but not read back says so, is journaled as sent and is not sent again", async () => {
+    const account = fakeAmo({
+      perSecond: 10_000,
+      routes: {
+        "GET /api/v4/tasks/{id}": () =>
+          new Response(JSON.stringify({ title: "Scripted", status: 500 }), {
+            status: 500,
+            headers: { "content-type": "application/problem+json" },
+          }),
+      },
+    })
+    const { ref } = await synced(account)
+    const ran = await amo(task(ref(LEAD)), { account })
+    expect(error(ran)).toMatchObject({ code: "invalid_response", details: { sent: true } })
+    expect(String(error(ran).message)).toContain("amoCRM wrote task 901, but reading it back failed")
+    expect(String(error(ran).message)).toContain("do not write it again")
+    expect(tasksSent(account, "POST")).toHaveLength(1)
+  })
+
+  it("closes only a task, and activities.close: deny stops a raw task edit too", async () => {
+    const { account } = await synced()
+    const note = await amo(["work", "activities", "close", "note:leads:701", "--json"], { account })
+    expect(note.code).toBe(2)
+    permit({ "activities.close": "deny" })
+    const body = JSON.stringify([{ id: 601, is_completed: true, result: { text: "Done" } }])
+    const raw = await amo(["work", "api", "call", "PATCH /api/v4/tasks", "--yes", "--body", body, "--json"], {
+      account,
+    })
+    expect(raw.code).toBe(5)
+    expect(account.writes()).toBe(0)
+  })
+})
 
 describe("activities create comment", () => {
   it("adds a common note to a deal and answers it as amoCRM holds it", async () => {
@@ -111,6 +228,17 @@ describe("activities create comment", () => {
     const ran = await amo(comment([ref(LEAD)]), { account })
     expect(ran.code).toBe(14)
     expect(posted(account)).toHaveLength(1)
+  })
+
+  it("activities.create: deny stops a raw task create too", async () => {
+    const { account } = await synced()
+    permit({ "activities.create": "deny" })
+    const body = JSON.stringify([{ entity_id: LEAD, entity_type: "leads", text: TITLE, complete_till: 1767312000 }])
+    const raw = await amo(["work", "api", "call", "POST /api/v4/tasks", "--yes", "--body", body, "--json"], {
+      account,
+    })
+    expect(raw.code).toBe(5)
+    expect(account.writes()).toBe(0)
   })
 
   it("activities.create: deny stops the command and a raw note create alike", async () => {

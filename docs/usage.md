@@ -123,6 +123,15 @@ amo work activities create comment --subject deal:12 --text "Agreed on the price
 amo work activities create comment --subject person:crm:4021 --text "Agreed on the price"
 ```
 
+`activities create task` adds a task to one deal, contact or company. `--title` is the task's text, `--due` its
+deadline (the end of today when you leave it out, since amoCRM needs one), and `--owner` the user it is assigned to.
+`activities close` completes a task by the id `activities list` prints. amoCRM's API cannot delete a task.
+
+```sh
+amo work activities create task --subject deal:12 --title "Send the offer" --due 2026-12-20
+amo work activities close task:4745251
+```
+
 `changes list` shows what the syncs saw change: deals made, moved, won, lost and given another owner, tasks added and
 done, contacts added. This schedule makes a morning digest of the last day:
 
@@ -146,9 +155,9 @@ amo work api call "GET /api/v4/leads" --params '{"limit":5,"with":"loss_reason"}
 amo work api call "PATCH /api/v4/leads/42" --body '{"price":1000}' --dry-run
 ```
 
-`--dry-run` shows every permission the call checks and sends nothing. Tasks are written this way, once their keys
-allow it. A note through `POST /api/v4/<type>/notes` also checks `activities.create`. `api call` is never offered over
-MCP.
+`--dry-run` shows every permission the call checks and sends nothing. A note through `POST /api/v4/<type>/notes` and
+a task through `POST /api/v4/tasks` also check `activities.create`, and a task edit through `PATCH /api/v4/tasks`
+checks `activities.close`. `api call` is never offered over MCP.
 
 ## Output for scripts
 

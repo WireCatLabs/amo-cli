@@ -127,6 +127,8 @@ const status = (id: number, name: string, pipeline: number, type: 0 | 1, sort: n
 
 const PHONE: Field = { id: 9001, name: "Телефон", code: "PHONE", type: "multitext", sort: 4, enums: null }
 const EMAIL: Field = { id: 9002, name: "Email", code: "EMAIL", type: "multitext", sort: 6, enums: null }
+/** A company's standard website field; its code WEB is checked on the live account by bin/amo-live. */
+const WEB: Field = { id: 9003, name: "Web", code: "WEB", type: "url", sort: 8, enums: null }
 const SOURCE: Field = {
   id: 9101,
   name: "Источник",
@@ -291,7 +293,8 @@ export const seed = (recent: number) => {
     updated_at: SEED_TIME + 86400 + id,
     closest_task_at: null,
     is_deleted: false,
-    custom_fields_values: null,
+    custom_fields_values:
+      at === 0 ? [{ ...multitext(WEB, []), values: [{ value: "https://company1.example.test/about?ref=x" }] }] : null,
     account_id: 31000001,
   })
   const event = (
@@ -395,7 +398,7 @@ export const seed = (recent: number) => {
       contacts: [PHONE, EMAIL, NOTE],
       leads: [SOURCE],
       // The multitext type is for contacts, not companies (custom-fields, the table of field types per entity).
-      companies: [NOTE],
+      companies: [WEB, NOTE],
     } as Record<string, Field[]>,
   }
 }

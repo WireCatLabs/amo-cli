@@ -212,6 +212,7 @@ describe("crmWriteContract", () => {
     )
     const company = account.data.companies.find((one) => one.id === 501)
     expect(company?.custom_fields_values?.map((one) => [one.field_code, one.values.map((v) => v.value)])).toEqual([
+      ["WEB", ["https://company1.example.test/about?ref=x"]],
       ["EMAIL", ["office@example.test"]],
       ["PHONE", ["+7 900 000-00-09"]],
     ])
@@ -391,6 +392,12 @@ describe("amoCrmSource", () => {
       ["9002", "email"],
       ["9201", null],
     ])
+  })
+
+  it("gives a company its website as the bare origin of the WEB field, for cli-core's company merge", async () => {
+    const { source } = over()
+    expect(await source.get?.("organization", "501")).toMatchObject({ website: "https://company1.example.test" })
+    expect(await source.get?.("organization", "502")).not.toHaveProperty("website")
   })
 
   it("is the administrator's, and owns a client on its own lead or assigned to it", async () => {
