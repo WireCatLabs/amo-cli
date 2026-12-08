@@ -11,7 +11,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 const COMMAND = "amo"
-const PREFIX = "AMO"
+const PREFIX = "WCAMO"
 
 const runtime = "Bun" in globalThis ? "bun" : "node"
 const failures: string[] = []

@@ -27,7 +27,7 @@ const syncedWork = async () => {
   })
   expect(started.code).toBe(0)
   expect((await amo(["work", "sync", "--json"], { account, keyring })).code).toBe(0)
-  const crm = join(process.env.AMO_STATE_DIR ?? "", "crm", "work")
+  const crm = join(process.env.WCAMO_STATE_DIR ?? "", "crm", "work")
   mkdirSync(crm, { recursive: true })
   writeFileSync(join(crm, "own-companies.json"), "[]")
   return { keyring, crm, account }

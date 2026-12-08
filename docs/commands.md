@@ -8,7 +8,7 @@ version you run: this page is generated from the program itself.
 Your AI agent reads the same list as JSON with `amo commands --json`, and picks a command and its
 options from there. Each exit code means one kind of failure, so a script or an agent can tell what went wrong.
 
-**The first word is the profile**, a name you choose: `amo personal config show`. `AMO_PROFILE`
+**The first word is the profile**, a name you choose: `amo personal config show`. `WCAMO_PROFILE`
 does the same for a whole shell session. No profile is assumed: a command that uses an account stops without one and
 lists the profiles on this computer.
 
@@ -82,7 +82,7 @@ amo session start [options]
 | Option | What it does |
 |---|---|
 | `--host <address>` | the account's address, such as https://example.amocrm.ru, kept as given. |
-| `--client-id <id>` | the integration's ID (client_id), or AMO_AMOCRM_CLIENT_ID; its secret key comes from AMO_AMOCRM_CLIENT_SECRET, a hidden prompt or stdin. |
+| `--client-id <id>` | the integration's ID (client_id), or WCAMO_AMOCRM_CLIENT_ID; its secret key comes from WCAMO_AMOCRM_CLIENT_SECRET, a hidden prompt or stdin. |
 | `--one-click` | sign in with one click in the browser: amoCRM creates WireCat's integration in the account; only an administrator can allow it. |
 | `--credential-storage <storage>` | where the sign-in is kept: keyring, which falls back to a private file by itself, or file. Default: `keyring`. |
 
@@ -90,7 +90,7 @@ amo session start [options]
 
 ### `amo session status`
 
-show which account this profile signs in to, with a long-lived token or an integration, and where that comes from: AMO_TOKEN, the keyring or a file; never a token or the secret key
+show which account this profile signs in to, with a long-lived token or an integration, and where that comes from: WCAMO_TOKEN, the keyring or a file; never a token or the secret key
 
 ```sh
 amo session status [options]
@@ -1081,7 +1081,7 @@ amo schedule command <name> <args> [options]
 
 ### `amo schedule agent`
 
-start an agent (claude, codex, gemini, cursor, opencode, openclaw, hermes, grok, kimi) with a prompt on a timer; it runs with AMO_READ_ONLY=1, so it reads and drafts and cannot send, and its own limits hold it to these CLIs' commands; an agent with no such limit is refused (`schedule agents list` says which) — its answer is kept and you are notified
+start an agent (claude, codex, gemini, cursor, opencode, openclaw, hermes, grok, kimi) with a prompt on a timer; it runs with WCAMO_READ_ONLY=1, so it reads and drafts and cannot send, and its own limits hold it to these CLIs' commands; an agent with no such limit is refused (`schedule agents list` says which) — its answer is kept and you are notified
 
 **Changes something on this computer only.**
 

@@ -150,7 +150,7 @@ describe("a colleague's profile on the same account", () => {
   })
 })
 
-describe("a sign-in from AMO_TOKEN", () => {
+describe("a sign-in from WCAMO_TOKEN", () => {
   it("asks the account whose token it is, so a read of the copy shows that user's deals, and keeps nothing", async () => {
     const touched: string[] = []
     const keyring = {
@@ -165,7 +165,7 @@ describe("a sign-in from AMO_TOKEN", () => {
       },
     }
     const config = mkdtempSync(join(tmpdir(), "config-"))
-    const env = { AMO_TOKEN: FAKE_TOKEN, AMO_HOST: FAKE_HOST, AMO_CONFIG_DIR: config }
+    const env = { WCAMO_TOKEN: FAKE_TOKEN, WCAMO_HOST: FAKE_HOST, WCAMO_CONFIG_DIR: config }
     const fake = account()
     expect((await amo(["work", "sync", "--json"], { account: fake, keyring, env })).code).toBe(0)
     const before = reads(fake, "/api/v4/account").length

@@ -31,7 +31,7 @@ has the sample, for a pattern you want to read in isolation.
 Kept from the template, the same for every service:
 
 - **Token storage and the command context**, `src/context.ts`: cli-core's `ProfileTokenStore` keeps the long-lived
-  token (`AMO_TOKEN` with `AMO_HOST`, then the keyring, then a private file; a run with moved folders never replaces
+  token (`WCAMO_TOKEN` with `WCAMO_HOST`, then the keyring, then a private file; a run with moved folders never replaces
   the owner's entry, WC-SECR-4, WC-SECR-24), and `contextOf` takes settings, the keyring and the run from cli-core's
   `baseContext` only. `src/amo/oauth.ts` keeps the integration's tokens through cli-core's oauth module. Every request runs inside its `run()`, which bounds it by
   `--timeout` and records a run named after the command (WC-LIFE-5, WC-LIFE-15).
@@ -47,7 +47,7 @@ Kept from the template, the same for every service:
 - **Writes**, cli-core's shared writes over `src/crm/writer.ts`, and `src/commands/write.ts` for `api call`: the
   guard asks or refuses by the command's key, the send journal records the attempt, the answer carries
   `operation_id`, and a write is tried again only when amoCRM refused its rate: one that got no answer is
-  `outcome_unknown` (WC-PERM-13, WC-PERM-17, WC-OUT-10, WC-LIFE-9). `--dry-run` and `AMO_READ_ONLY` are cli-core's.
+  `outcome_unknown` (WC-PERM-13, WC-PERM-17, WC-OUT-10, WC-LIFE-9). `--dry-run` and `WCAMO_READ_ONLY` are cli-core's.
 - **MCP and doctor**, `src/program.ts`: cli-core's `appMcpCommand` and `appDoctorCommand`, with amo's own `name` and
   `untrusted` list (WC-MCP-11).
 - **The test harness**, `src/testing/harness.ts`: the CLI through its own `run()`, with a memory keyring and the fake

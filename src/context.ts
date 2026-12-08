@@ -82,7 +82,7 @@ export const withoutKeyring = <T>(read: () => T | undefined, token: () => unknow
 }
 
 /**
- * `AMO_TOKEN` first, as for every token CLI, with `AMO_HOST` naming its account; then the integration's sign-in, then
+ * `WCAMO_TOKEN` first, as for every token CLI, with `WCAMO_HOST` naming its account; then the integration's sign-in, then
  * the saved long-lived token, which keeps the address beside it. One `session start` forgets the other kind.
  */
 export const storedSignIn = (command: Command): AmoAuth | undefined => {

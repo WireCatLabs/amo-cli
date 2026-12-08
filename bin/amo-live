@@ -10,11 +10,11 @@
 #                           # as lost, syncs again and asks the
 #                           # account that no open test deal is left; when every step passed, appends the
 #                           # version and commit to docs/dev/live-checks.txt, which bin/release checks
-#   AMO_KEYRING_ACCOUNT=<account> AMO_HOST=https://example.amocrm.ru bin/amo-live [--write]
-#   AMO_NONADMIN_ACCOUNT=<account2> …    # also checks a non-administrator's token on the same account
+#   WCAMO_KEYRING_ACCOUNT=<account> WCAMO_HOST=https://example.amocrm.ru bin/amo-live [--write]
+#   WCAMO_NONADMIN_ACCOUNT=<account2> …    # also checks a non-administrator's token on the same account
 #
 # <account> is the keyring entry `secret-tool store --label="amo <account>" service amo account <account>` holds the
-# long-lived token in. The address is not in the keyring: give it with --host or AMO_HOST.
+# long-lived token in. The address is not in the keyring: give it with --host or WCAMO_HOST.
 #
 # The token reaches amo on stdin, to `session start --credential-storage file` in the throwaway folder, the way a
 # person signs in, so the run checks that sign-in; never as an argument.
@@ -23,7 +23,7 @@ set -euo pipefail
 
 write=""
 given=""
-host=${AMO_HOST:-}
+host=${WCAMO_HOST:-}
 while [ $# -gt 0 ]; do
   case "$1" in
     --write) write=1 ;;
@@ -33,14 +33,14 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-account=${given:-${AMO_KEYRING_ACCOUNT:-}}
+account=${given:-${WCAMO_KEYRING_ACCOUNT:-}}
 usage() {
   echo "  bin/amo-live <account> --host https://example.amocrm.ru [--write]" >&2
-  echo "  or AMO_KEYRING_ACCOUNT=<account> AMO_HOST=https://example.amocrm.ru bin/amo-live [--write]" >&2
+  echo "  or WCAMO_KEYRING_ACCOUNT=<account> WCAMO_HOST=https://example.amocrm.ru bin/amo-live [--write]" >&2
   exit 2
 }
 [ -n "$account" ] || { echo "name the keyring account that holds the long-lived token (service amo):" >&2; usage; }
-[ -n "$host" ] || { echo "name the account's address with --host or AMO_HOST:" >&2; usage; }
+[ -n "$host" ] || { echo "name the account's address with --host or WCAMO_HOST:" >&2; usage; }
 
 token=$(secret-tool lookup service amo account "$account" 2>/dev/null) || true
 [ -n "$token" ] || {
@@ -49,9 +49,9 @@ token=$(secret-tool lookup service amo account "$account" 2>/dev/null) || true
   exit 1
 }
 other=""
-if [ -n "${AMO_NONADMIN_ACCOUNT:-}" ]; then
-  other=$(secret-tool lookup service amo account "$AMO_NONADMIN_ACCOUNT" 2>/dev/null) || true
-  [ -n "$other" ] || { echo "no keyring entry: service amo account $AMO_NONADMIN_ACCOUNT" >&2; exit 1; }
+if [ -n "${WCAMO_NONADMIN_ACCOUNT:-}" ]; then
+  other=$(secret-tool lookup service amo account "$WCAMO_NONADMIN_ACCOUNT" 2>/dev/null) || true
+  [ -n "$other" ] || { echo "no keyring entry: service amo account $WCAMO_NONADMIN_ACCOUNT" >&2; exit 1; }
 fi
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -71,10 +71,10 @@ trap 'cp -r "$sandbox/data/amo-cli/runs" "$logs/$stamp-runs" 2>/dev/null; rm -rf
 as() {
   local profile=$1
   shift
-  env -u AMO_TOKEN -u AMO_HOST -u AMO_PROFILE -u AMO_CONFIG_DIR -u AMO_STATE_DIR -u AMO_READ_ONLY HOME="$sandbox" \
+  env -u WCAMO_TOKEN -u WCAMO_HOST -u WCAMO_PROFILE -u WCAMO_CONFIG_DIR -u WCAMO_STATE_DIR -u WCAMO_READ_ONLY HOME="$sandbox" \
     XDG_CONFIG_HOME="$sandbox/config" \
     XDG_DATA_HOME="$sandbox/data" XDG_STATE_HOME="$sandbox/state" XDG_CACHE_HOME="$sandbox/cache" \
-    MESSAGING_STORE="$sandbox/$profile.db" DBUS_SESSION_BUS_ADDRESS=disabled: AMO_NO_UPDATE_CHECK=1 \
+    MESSAGING_STORE="$sandbox/$profile.db" DBUS_SESSION_BUS_ADDRESS=disabled: WCAMO_NO_UPDATE_CHECK=1 \
     node "$root/dist/bin/amo.js" "$profile" "$@"
 }
 amo() { as live "$@"; }
@@ -273,7 +273,7 @@ if [ -n "$other" ]; then
     them=$(as nonadmin session status --check --json 2>/dev/null | value item.user.id)
     admin=$(as nonadmin session status --check --json 2>/dev/null | value item.user.admin)
     echo "non-administrator: user $them, admin ${admin:-not known}"
-    [ "$admin" != true ] || fail "AMO_NONADMIN_ACCOUNT's token is an administrator's: no non-administrator was checked"
+    [ "$admin" != true ] || fail "WCAMO_NONADMIN_ACCOUNT's token is an administrator's: no non-administrator was checked"
     printf '\n== amo nonadmin sync\n'
     as nonadmin sync --json=state,scope >/dev/null || fail "non-administrator sync: exit $?"
     printf '\n== amo nonadmin deals list (offline)\n'

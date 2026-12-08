@@ -13,7 +13,7 @@ const CONTACT = 401
 const TEXT = "Example: asked for a discount"
 const SETTING = "crm.amocrm:wirecatfake.amocrm.ru.activities"
 
-const config = join(process.env.AMO_CONFIG_DIR ?? "", "config.json")
+const config = join(process.env.WCAMO_CONFIG_DIR ?? "", "config.json")
 const permit = (permissions: Record<string, string>) => {
   mkdirSync(join(config, ".."), { recursive: true })
   writeFileSync(config, JSON.stringify({ profiles: { work: { permissions } } }))

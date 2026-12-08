@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { FAKE_COLLEAGUE_ID, FAKE_HOST, FAKE_TOKEN, FAKE_USER_ID, fakeAmo } from "../testing/fake-amo.js"
 import { amo, signedIn } from "../testing/harness.js"
 
-const config = join(process.env.AMO_CONFIG_DIR ?? "", "config.json")
+const config = join(process.env.WCAMO_CONFIG_DIR ?? "", "config.json")
 const permit = (permissions: Record<string, string>) => {
   mkdirSync(join(config, ".."), { recursive: true })
   writeFileSync(config, JSON.stringify({ profiles: { work: { permissions } } }))
@@ -180,8 +180,8 @@ describe("api call", () => {
     expect(account.calls).toEqual([])
   })
 
-  it("lets AMO_TOKEN assign a record to the token's own user, and no one else", async () => {
-    const env = { AMO_TOKEN: FAKE_TOKEN, AMO_HOST: FAKE_HOST }
+  it("lets WCAMO_TOKEN assign a record to the token's own user, and no one else", async () => {
+    const env = { WCAMO_TOKEN: FAKE_TOKEN, WCAMO_HOST: FAKE_HOST }
     const assign = async (user: number) => {
       const account = fakeAmo()
       const body = JSON.stringify({ responsible_user_id: user })

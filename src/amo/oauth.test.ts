@@ -25,7 +25,7 @@ const browser = () => {
   }
 }
 
-const SECRET = { AMO_AMOCRM_CLIENT_SECRET: FAKE_CLIENT_SECRET }
+const SECRET = { WCAMO_AMOCRM_CLIENT_SECRET: FAKE_CLIENT_SECRET }
 
 const signIn = async (account = fakeAmo({ perSecond: 10_000 }), env: NodeJS.ProcessEnv = SECRET) => {
   const keyring = memoryKeyring()
@@ -69,7 +69,7 @@ describe("signing in through the owner's integration", () => {
   })
 
   it("keeps nothing when amoCRM refuses the secret, and never shows it", async () => {
-    const { ran, keyring, account } = await signIn(undefined, { AMO_AMOCRM_CLIENT_SECRET: "wrong0secret" })
+    const { ran, keyring, account } = await signIn(undefined, { WCAMO_AMOCRM_CLIENT_SECRET: "wrong0secret" })
     expect(ran.code).not.toBe(0)
     expect(JSON.parse(ran.err.trim().split("\n").at(-1) ?? "")).toMatchObject({ error: { reason: "oauth.expired" } })
     expect(ran.err).not.toContain("wrong0secret")

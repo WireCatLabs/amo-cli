@@ -26,10 +26,10 @@ File.write(File.join(shim_dir, "xdg-open"), "#!/bin/sh\nexec #{FIREFOX} --privat
 File.chmod(0o755, File.join(shim_dir, "xdg-open"))
 
 env = {
-  "AMO_CONFIG_DIR" => File.join(work_dir, "config"),
-  "AMO_STATE_DIR" => File.join(work_dir, "state"),
+  "WCAMO_CONFIG_DIR" => File.join(work_dir, "config"),
+  "WCAMO_STATE_DIR" => File.join(work_dir, "state"),
   "MESSAGING_STORE" => File.join(work_dir, "store.db"),
-  "AMO_NO_UPDATE_CHECK" => "1",
+  "WCAMO_NO_UPDATE_CHECK" => "1",
   "PATH" => "#{shim_dir}:#{ENV.fetch('PATH')}"
 }
 

@@ -57,7 +57,7 @@ Agent:  (runs amo work deals move deal:12 "Negotiation")
   of the other tools in the comparison documents a copy like this.
 - **A permission on every action.** Each command and each operation of the amoCRM API has its own level: allow, ask,
   read only or deny. Messages to clients, Salesbots and webhooks are denied until you allow them, and
-  `AMO_READ_ONLY=1` stops every write.
+  `WCAMO_READ_ONLY=1` stops every write.
 - **The token stays in the system keyring.** It never appears in output, errors or run records, and no command takes
   it as an argument.
 - **A digest of what changed.** `changes list` shows what each sync saw change, and a schedule sends it to you every
