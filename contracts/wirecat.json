@@ -1401,7 +1401,7 @@
     "storeReset": null,
     "storage": {
       "app": "amo-cli",
-      "env": "AMO"
+      "env": "WCAMO"
     },
     "settings": null,
     "accountRemove": {
