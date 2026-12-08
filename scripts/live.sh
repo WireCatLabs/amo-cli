@@ -2,17 +2,17 @@
 # The release's live check against the real service (WC-TEST-18, WC-REL-17): a person runs it with a real token on
 # stdin, then records it with `pnpm exec cli-dev live record --script scripts/live.sh`. Every folder is a temporary
 # one and the keyring is out of reach, so nothing touches the owner's store, keyring or settings.
-#   AMO_LIVE_HOST=https://example.amocrm.ru scripts/live.sh < token-file
+#   WCAMO_LIVE_HOST=https://example.amocrm.ru scripts/live.sh < token-file
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-export AMO_CONFIG_DIR="$work/config" AMO_STATE_DIR="$work/state" AMO_CACHE_DIR="$work/cache"
+export WCAMO_CONFIG_DIR="$work/config" WCAMO_STATE_DIR="$work/state" WCAMO_CACHE_DIR="$work/cache"
 export MESSAGING_STORE="$work/wirecat.db"
 export DBUS_SESSION_BUS_ADDRESS="disabled:"
-unset AMO_TOKEN AMO_HOST
-host=${AMO_LIVE_HOST:?set AMO_LIVE_HOST to the account address}
+unset WCAMO_TOKEN WCAMO_HOST
+host=${WCAMO_LIVE_HOST:?set WCAMO_LIVE_HOST to the account address}
 cli=(node "$root/dist/bin/amo.js")
 
 pnpm --dir "$root" -s build >/dev/null

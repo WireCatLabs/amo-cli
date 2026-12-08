@@ -22,7 +22,7 @@ const configs = () => mkdtempSync(join(tmpdir(), "amo-setup-"))
 const apply = async (
   answers: Record<string, unknown>,
   keyring: KeyringStore = memoryKeyring(),
-  env = { AMO_CONFIG_DIR: configs() },
+  env = { WCAMO_CONFIG_DIR: configs() },
 ) => {
   const ran = await amo(["work", "setup", "run", "apply", "--json", "--answer-stdin"], {
     keyring,
@@ -88,14 +88,14 @@ describe("the setup flow", () => {
   it("**refuses offline and a profile named as a command, as session start does**", async () => {
     const offline = await amo(["work", "setup", "run", "apply", "--offline", "--json", "--answer-stdin"], {
       keyring: memoryKeyring(),
-      env: { AMO_CONFIG_DIR: configs() },
+      env: { WCAMO_CONFIG_DIR: configs() },
       stdin: `${JSON.stringify({ host: FAKE_ORIGIN, token: FAKE_TOKEN })}\n`,
     })
     expect(offline.code).not.toBe(0)
     expect(offline.err).toContain("offline")
     const named = await amo(["sync", "setup", "run", "apply", "--json", "--answer-stdin"], {
       keyring: memoryKeyring(),
-      env: { AMO_CONFIG_DIR: configs() },
+      env: { WCAMO_CONFIG_DIR: configs() },
       stdin: `${JSON.stringify({ host: FAKE_ORIGIN, token: FAKE_TOKEN })}\n`,
     })
     expect(named.code).not.toBe(0)
@@ -111,15 +111,15 @@ describe("the setup flow", () => {
       },
       delete: (service, account) => inner.delete(service, account),
     }
-    const env = { AMO_CONFIG_DIR: configs() }
-    writeFileSync(join(env.AMO_CONFIG_DIR, "credentials.json"), "not json")
+    const env = { WCAMO_CONFIG_DIR: configs() }
+    writeFileSync(join(env.WCAMO_CONFIG_DIR, "credentials.json"), "not json")
     const failed = await apply({ host: FAKE_ORIGIN, token: FAKE_TOKEN }, keyring, env)
     expect(failed.code).not.toBe(0)
     expect(inner.get("amo-cli", "oauth:amocrm:work")).toBe("integration-entry")
   })
 
   it("**apply --dry-run stops at a bad address and saves nothing; apply saves as run apply does**", async () => {
-    const env = { AMO_CONFIG_DIR: configs() }
+    const env = { WCAMO_CONFIG_DIR: configs() }
     const keyring = memoryKeyring()
     const dry = await amo(["work", "setup", "apply", "--dry-run", "--json"], {
       keyring,
@@ -139,7 +139,7 @@ describe("the setup flow", () => {
   it("**a user who is not an administrator is sent to ask one for the token**, and the token saves as usual", async () => {
     const dry = await amo(["work", "setup", "apply", "--dry-run", "--json"], {
       keyring: memoryKeyring(),
-      env: { AMO_CONFIG_DIR: configs() },
+      env: { WCAMO_CONFIG_DIR: configs() },
       stdin: JSON.stringify({ host: FAKE_ORIGIN, role: "member" }),
     })
     expect(dry.json()).toMatchObject({ item: { path: ["account", "role", "ask-admin", "token", "check"] } })
@@ -148,7 +148,7 @@ describe("the setup flow", () => {
   })
 
   it("**session start keeps the address the flow shows** when the profile is edited", async () => {
-    const env = { AMO_CONFIG_DIR: configs() }
+    const env = { WCAMO_CONFIG_DIR: configs() }
     const keyring = memoryKeyring()
     const started = await amo(["work", "session", "start", "--host", FAKE_ORIGIN, "--json"], {
       keyring,
@@ -167,7 +167,7 @@ describe("the setup flow", () => {
   })
 
   it("**an administrator signs in with amoCRM's button**: Desktop gets the link, and no token is asked", async () => {
-    const env = { AMO_CONFIG_DIR: configs() }
+    const env = { WCAMO_CONFIG_DIR: configs() }
     const keyring = memoryKeyring()
     const dry = await amo(["work", "setup", "apply", "--dry-run", "--json"], {
       keyring,

@@ -81,7 +81,7 @@ They never loosen the profile. See [MCP](mcp.md).
 
 ## Checks that hold whatever the permissions say
 
-- **`AMO_READ_ONLY=1`** refuses every write, for that shell or timer. An agent that `schedule agent` starts runs with
+- **`WCAMO_READ_ONLY=1`** refuses every write, for that shell or timer. An agent that `schedule agent` starts runs with
   it.
 - **Only an administrator deletes or clears.** Unless the sign-in's user is an amoCRM administrator, `amo` refuses
   every delete, a write that sets a field to nothing and unlinking records (reason `employee.*`).

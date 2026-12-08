@@ -90,10 +90,10 @@ runs only. Secrets are masked either way, as [security](security.md) shows.
 
 A variable set for one shell or one timer comes before the file:
 
-- `AMO_PROFILE` names the profile, so a command can leave it out.
-- `AMO_READ_ONLY=1` refuses every write, whatever the permissions say.
-- `AMO_TOKEN` with `AMO_HOST` signs in with a long-lived token for that run only, without the keyring. `AMO_HOST` is
-  the account's address, and `AMO_TOKEN` without it is an error.
-- `AMO_AMOCRM_CLIENT_SECRET` gives the integration's secret key to `session start --client-id`.
-- `AMO_CONFIG_DIR` and `AMO_STATE_DIR` move the settings and the state to other folders. A sign-in made with them is
+- `WCAMO_PROFILE` names the profile, so a command can leave it out.
+- `WCAMO_READ_ONLY=1` refuses every write, whatever the permissions say.
+- `WCAMO_TOKEN` with `WCAMO_HOST` signs in with a long-lived token for that run only, without the keyring. `WCAMO_HOST` is
+  the account's address, and `WCAMO_TOKEN` without it is an error.
+- `WCAMO_AMOCRM_CLIENT_SECRET` gives the integration's secret key to `session start --client-id`.
+- `WCAMO_CONFIG_DIR` and `WCAMO_STATE_DIR` move the settings and the state to other folders. A sign-in made with them is
   kept apart from your usual one.

@@ -15,7 +15,7 @@ const HOST = new RegExp(
 export interface AmoSignIn {
   origin: string
   token: string
-  /** The token's user, learnt at sign-in; absent for `AMO_TOKEN`. */
+  /** The token's user, learnt at sign-in; absent for `WCAMO_TOKEN`. */
   userId?: string
 }
 

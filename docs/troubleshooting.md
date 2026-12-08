@@ -30,7 +30,7 @@ amo work store status              # how far each kind's sync is, and when it la
 | --- | --- |
 | Not sure what is set up | Run `amo doctor`. It reads no keyring and uses no network. |
 | `amo` is not found | Open a new terminal, and check that npm's global folder is on `PATH`. |
-| "name a profile" | Put the profile first, as in `amo work config show`, or set `AMO_PROFILE`. |
+| "name a profile" | Put the profile first, as in `amo work config show`, or set `WCAMO_PROFILE`. |
 | The settings file does not read | `doctor` lists every problem in the file under `config.issues`. Run the `config unset` each one gives, or fix the file by hand. |
 | `doctor` lists `files.problems` | Other users of the computer can read `config.json` or enter its folder. Run each `chmod` that `doctor` prints after "to make it private:". `doctor` never changes a file mode itself. |
 | "not signed in" (`session.missing`) | Run `amo work setup`, or `amo work session start --host` with the account's address, as [install and connect](installation.md#sign-in-with-a-key) shows. |
@@ -48,7 +48,7 @@ amo work store status              # how far each kind's sync is, and when it la
 | `outcome_unknown` (exit 14) on a write | amoCRM may have made the change. Run `sync`, look at the record with `show`, and write it again only if the change is not there. |
 | "the amoCRM subscription has ended" (`amo.subscription-ended`) | Renew the subscription in amoCRM. Writes stop at once, and reads 30 days later. |
 | "amoCRM blocks every request" (`amo.blocked`) | Stop every `amo` command on the account and check it in amoCRM: too many requests, or an address not on its allow list. |
-| A write is refused | The profile's permissions or `AMO_READ_ONLY` stop it. See [permissions](permissions.md). |
+| A write is refused | The profile's permissions or `WCAMO_READ_ONLY` stop it. See [permissions](permissions.md). |
 
 ## Asking for help
 

@@ -131,7 +131,7 @@ describe("a keyring that does not answer", () => {
       throw new Error("Platform failure: DBus error")
     }
     const keyring = { get: dead, set: dead, delete: dead }
-    const env = { AMO_CONFIG_DIR: mkdtempSync(join(tmpdir(), "amo-nokeyring-")) }
+    const env = { WCAMO_CONFIG_DIR: mkdtempSync(join(tmpdir(), "amo-nokeyring-")) }
     const started = await amo(
       ["lost", "session", "start", "--host", FAKE_ORIGIN, "--credential-storage", "file", "--json"],
       { keyring, env, stdin: FAKE_TOKEN },
@@ -164,13 +164,13 @@ describe("session status, end and list", () => {
     expect(checked.out).not.toContain(FAKE_TOKEN)
   })
 
-  it("takes AMO_TOKEN with AMO_HOST, and refuses AMO_TOKEN alone", async () => {
-    const env = { AMO_TOKEN: FAKE_TOKEN, AMO_HOST: "wirecatfake.amocrm.ru" }
+  it("takes WCAMO_TOKEN with WCAMO_HOST, and refuses WCAMO_TOKEN alone", async () => {
+    const env = { WCAMO_TOKEN: FAKE_TOKEN, WCAMO_HOST: "wirecatfake.amocrm.ru" }
     const ran = await amo(["work", "session", "status", "--check", "--json"], { keyring: memoryKeyring(), env })
     expect(ran.json().item).toMatchObject({ token_from: "environment", verified: true })
     const alone = await amo(["work", "session", "status", "--json"], {
       keyring: memoryKeyring(),
-      env: { AMO_TOKEN: FAKE_TOKEN },
+      env: { WCAMO_TOKEN: FAKE_TOKEN },
     })
     expect(alone.json()).toMatchObject({ error: { code: "configuration_error", reason: "account.host-missing" } })
   })
@@ -181,7 +181,7 @@ describe("session status, end and list", () => {
     // Its own config folder: an earlier sign-in in this file left `work`'s host there, which makes the profile known.
     const call = await amo(["work", "api", "call", "GET /api/v4/account", "--json"], {
       keyring: memoryKeyring(),
-      env: { AMO_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")) },
+      env: { WCAMO_CONFIG_DIR: mkdtempSync(join(tmpdir(), "config-")) },
     })
     expect(call.json()).toMatchObject({ error: { reason: "profile.unknown" } })
   })

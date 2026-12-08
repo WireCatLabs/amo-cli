@@ -66,16 +66,16 @@ try {
     { encoding: "utf8", env: npmEnv, stdio: "pipe" },
   )
   const env = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(XDG_|AMO_)/.test(key))),
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(XDG_|WCAMO_)/.test(key))),
     NODE_OPTIONS: "",
     HOME: temp,
     DBUS_SESSION_BUS_ADDRESS: "disabled:",
-    AMO_CONFIG_DIR: join(temp, "config"),
-    AMO_STATE_DIR: join(temp, "state"),
-    AMO_CACHE_DIR: join(temp, "cache"),
+    WCAMO_CONFIG_DIR: join(temp, "config"),
+    WCAMO_STATE_DIR: join(temp, "state"),
+    WCAMO_CACHE_DIR: join(temp, "cache"),
     WIRECAT_STATE_DIR: join(temp, "wirecat"),
     MESSAGING_STORE: join(temp, "never-owner.db"),
-    AMO_NO_UPDATE_CHECK: "1",
+    WCAMO_NO_UPDATE_CHECK: "1",
   }
   const bin = join(installed, "node_modules", name, "dist/bin/amo.js")
   const run = (args: string[]) =>

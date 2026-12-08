@@ -27,7 +27,7 @@ Languages: ru, en.
 ### Words
 
 - The command is `amo`, with `wcat-amo` beside it; the package `@wirecat/amo-cli`; the keyring service and the config
-  folder `amo-cli`; variables start with `AMO_`; the provider is `amocrm`.
+  folder `amo-cli`; variables start with `WCAMO_`; the provider is `amocrm`.
 - An amo lead is a cli-core **deal**: `amo` sets `leads: false` and has no `leads` commands, as acme-crm-cli. A contact
   is a `people` record and a company an `organizations` record.
 - A pipeline's statuses are its stages. Status 142 is won and 143 lost in every pipeline; a status of `type` 1 is the
@@ -44,7 +44,7 @@ Languages: ru, en.
 - The address is kept exactly: `<subdomain>.amocrm.ru`, `<subdomain>.kommo.com` or `<subdomain>.amocrm.com`. amoCRM
   documents no redirect between them on account hosts, so `amo` never turns amocrm.com into kommo.com. `www.`, a
   port, a path and anything after the host are refused.
-- `AMO_TOKEN` comes first, as `B24_TOKEN` does; it is only the token, so `AMO_HOST` names its account, and one without
+- `WCAMO_TOKEN` comes first, as `WCB24_TOKEN` does; it is only the token, so `WCAMO_HOST` names its account, and one without
   the other is a `configuration_error` (`account.host-missing`).
 - The token goes in the `Authorization: Bearer` header only. No address carries it, so it is in no error, log or run
   record ([long-lived-token](https://developers.kommo.com/docs/long-lived-token)).
@@ -52,7 +52,7 @@ Languages: ru, en.
   for anyone else, `session status --check` answers the user's name and `admin` as `null`, unknown, not false.
 - `session start --host <address> --client-id <id>` signs in through the owner's own private integration
   ([oauth/step-by-step](https://www.amocrm.ru/developers/content/oauth/step-by-step)). The secret key comes from
-  `AMO_AMOCRM_CLIENT_SECRET`, a hidden prompt or stdin. The browser goes to `www.amocrm.ru/oauth` for an `.amocrm.ru`
+  `WCAMO_AMOCRM_CLIENT_SECRET`, a hidden prompt or stdin. The browser goes to `www.amocrm.ru/oauth` for an `.amocrm.ru`
   account and to `www.kommo.com/oauth` otherwise, with `mode=post_message`. The code is exchanged by a JSON POST to
   `<account>/oauth2/access_token`, with no PKCE verifier, which amoCRM does not take; cli-core's form POST does not fit,
   so `src/amo/oauth.ts` keeps its own `exchange`. cli-core's `tokenKeeper` and `accountTokenCodec` keep the entry
@@ -328,7 +328,7 @@ the main pipeline").
 - Two profiles on one account share its copy, which is keyed by the host. Each run names its sign-in's user
   (`user` in `openProfile`, `src/commands/crm-shared.ts`), so a non-administrator's profile reads offline only its
   own user's deals, and `search all` finds none of the rest (cli-core 0.676.0; test "a colleague's profile on the
-  same account"). A saved sign-in carries its user, read with no network. `AMO_TOKEN` names no user, so each command
+  same account"). A saved sign-in carries its user, read with no network. `WCAMO_TOKEN` names no user, so each command
   asks the account once whose token it is, even a read of the copy: the copy's own sync user may be someone else, and
   taking it would show that user's deals. Under `--offline` nobody is asked, and the reads show none.
 - Tasks and notes: a change landing in the milliseconds between two page reads of one busy second can still move a

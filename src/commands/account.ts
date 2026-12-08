@@ -13,7 +13,7 @@ const rememberedOf = (profile: string, env: NodeJS.ProcessEnv) => {
   return parts?.[1] && parts[2] ? { account: parts[1], user: parts[2] } : undefined
 }
 
-/** The account host and user a profile's saved sign-in reaches, either kind; one from `AMO_TOKEN` is no profile's. */
+/** The account host and user a profile's saved sign-in reaches, either kind; one from `WCAMO_TOKEN` is no profile's. */
 const signedInAs = (profile: string, env: NodeJS.ProcessEnv, keyring: KeyringStore | undefined) => {
   const tokens = new ProfileTokenStore({ app: IDENTITY, env, ...(keyring ? { keyring } : {}), warn: () => {} })
   const app = withoutKeyring(

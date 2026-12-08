@@ -18,7 +18,7 @@ const harness = (entry = ["/opt/node", "/opt/amo/dist/bin/amo.js"]) => {
       .join(delimiter),
     HOME: join(root, "home"),
     XDG_CONFIG_HOME: join(root, "home", ".config"),
-    AMO_STATE_DIR: join(root, "state"),
+    WCAMO_STATE_DIR: join(root, "state"),
   }
   const ran: string[][] = []
   const system = {
@@ -57,7 +57,7 @@ describe("amo schedule", () => {
       kind: "command",
       argv: ["sync"],
       when: { every: 60 },
-      environment: { AMO_PROFILE: "work" },
+      environment: { WCAMO_PROFILE: "work" },
     })
     const units = join(env.XDG_CONFIG_HOME ?? "", "systemd", "user")
     expect(readFileSync(join(units, "amo-schedule-crm.timer"), "utf8")).toContain("OnUnitInactiveSec=60min")
@@ -76,7 +76,7 @@ describe("amo schedule", () => {
     expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({
       kind: "command",
       argv,
-      environment: { AMO_PROFILE: "work" },
+      environment: { WCAMO_PROFILE: "work" },
     })
   })
 
@@ -91,10 +91,10 @@ describe("amo schedule", () => {
     expect((await amo("work", "schedule", "list", "--json")).out).not.toContain('"crm"')
   })
 
-  it("keeps the token out of the schedule file and the timer, even from AMO_TOKEN", async () => {
+  it("keeps the token out of the schedule file and the timer, even from WCAMO_TOKEN", async () => {
     const { amo, env, root } = harness()
-    env.AMO_TOKEN = FAKE_TOKEN
-    env.AMO_HOST = "wirecatfake.amocrm.ru"
+    env.WCAMO_TOKEN = FAKE_TOKEN
+    env.WCAMO_HOST = "wirecatfake.amocrm.ru"
     expect((await amo("work", "schedule", "command", "crm", "--every", "1h", "--", "sync")).code).toBe(0)
     expect(readFileSync(join(root, "state", "schedules", "crm", "schedule.json"), "utf8")).not.toContain(FAKE_TOKEN)
     const units = join(env.XDG_CONFIG_HOME ?? "", "systemd", "user")
@@ -102,14 +102,14 @@ describe("amo schedule", () => {
       expect(readFileSync(join(units, unit), "utf8")).not.toContain(FAKE_TOKEN)
   })
 
-  it("refuses to install, remove, run or exec a schedule under AMO_READ_ONLY", async () => {
+  it("refuses to install, remove, run or exec a schedule under WCAMO_READ_ONLY", async () => {
     const { amo, env, ran, file } = harness()
-    env.AMO_READ_ONLY = "1"
+    env.WCAMO_READ_ONLY = "1"
     expect((await amo("work", "schedule", "command", "crm", "--every", "1h", "--", "sync")).code).not.toBe(0)
     expect(ran).toEqual([])
-    delete env.AMO_READ_ONLY
+    delete env.WCAMO_READ_ONLY
     await amo("work", "schedule", "command", "crm", "--every", "1h", "--", "sync")
-    env.AMO_READ_ONLY = "1"
+    env.WCAMO_READ_ONLY = "1"
     for (const words of [
       ["remove", "crm"],
       ["run", "crm"],
@@ -129,7 +129,7 @@ describe("amo schedule", () => {
       const script = join(root, "fake-amo.js")
       writeFileSync(
         script,
-        `require("fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ argv: process.argv.slice(2), profile: process.env.AMO_PROFILE }))\n`,
+        `require("fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ argv: process.argv.slice(2), profile: process.env.WCAMO_PROFILE }))\n`,
       )
       const { amo, file } = harness([process.execPath, script])
       await amo("work", "schedule", "command", "crm", "--every", "1h", "--", "sync")
@@ -147,11 +147,11 @@ describe("amo schedule", () => {
     await amo("work", "schedule", "command", "crm", "--every", "1h", "--", "sync")
     const written = JSON.parse(readFileSync(file, "utf8")) as { environment: Record<string, string> }
     expect(Object.keys(written.environment).sort()).toEqual([
-      "AMO_CONFIG_DIR",
-      "AMO_PROFILE",
-      "AMO_STATE_DIR",
       "MESSAGING_STORE",
       "PATH",
+      "WCAMO_CONFIG_DIR",
+      "WCAMO_PROFILE",
+      "WCAMO_STATE_DIR",
     ])
   })
 })

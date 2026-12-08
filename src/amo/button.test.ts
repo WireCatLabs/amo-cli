@@ -25,7 +25,7 @@ const signIn = async ({
   env?: NodeJS.ProcessEnv
 } = {}) => {
   const ran = await amo(argv, {
-    account: { fetch: routed(claim, account, env?.AMO_CONNECT_URL) },
+    account: { fetch: routed(claim, account, env?.WCAMO_CONNECT_URL) },
     keyring,
     openBrowser: played.openBrowser,
     ...(env ? { env } : {}),
@@ -68,7 +68,8 @@ describe("signing in with amoCRM's button", () => {
     })
     noSecrets(ran.out + ran.err)
     noSecrets(
-      written(process.env.AMO_STATE_DIR && dirname(process.env.AMO_STATE_DIR)) + written(process.env.AMO_CONFIG_DIR),
+      written(process.env.WCAMO_STATE_DIR && dirname(process.env.WCAMO_STATE_DIR)) +
+        written(process.env.WCAMO_CONFIG_DIR),
     )
 
     const stored = appStorage(process.env, "work", keyring).read() as ReturnType<
@@ -169,13 +170,13 @@ describe("signing in with amoCRM's button", () => {
     expect(played.opened).toEqual([])
   })
 
-  it("takes the site from AMO_CONNECT_URL, https only", async () => {
-    const env = { AMO_CONNECT_URL: "https://connect.example.test" }
+  it("takes the site from WCAMO_CONNECT_URL, https only", async () => {
+    const env = { WCAMO_CONNECT_URL: "https://connect.example.test" }
     const { ran, played, claim } = await signIn({ env })
     expect(ran.code).toBe(0)
     expect(played.opened[0]?.href).toMatch(/^https:\/\/connect\.example\.test\/connect\/amo\.html#state=/)
     expect(claim.bodies).toHaveLength(1)
-    const plain = await signIn({ env: { AMO_CONNECT_URL: "http://connect.example.test" } })
+    const plain = await signIn({ env: { WCAMO_CONNECT_URL: "http://connect.example.test" } })
     expect(plain.lastError()).toMatchObject({ code: "configuration_error", reason: "connect.url-invalid" })
     expect(plain.played.opened).toEqual([])
   })

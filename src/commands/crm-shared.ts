@@ -11,7 +11,7 @@ import { AMO_ACCOUNT } from "./account.js"
 
 /** The selected profile's account for one command; cli-core closes the store before the answer prints. */
 /**
- * A sign-in that cannot be read limits the reads to nobody's deals; the request that needs it says why. `AMO_TOKEN`
+ * A sign-in that cannot be read limits the reads to nobody's deals; the request that needs it says why. `WCAMO_TOKEN`
  * names no user, so the account says whose it is, once per command, as session start asks; kept nowhere. Offline, or
  * refused, it stays nobody's.
  */

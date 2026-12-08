@@ -149,7 +149,7 @@ const pathWords = (command: Command) => {
 }
 
 /**
- * The sign-in's user, for a write that names one: `AMO_TOKEN` carries none, so the account is asked whose token it is,
+ * The sign-in's user, for a write that names one: `WCAMO_TOKEN` carries none, so the account is asked whose token it is,
  * as the CRM commands do. `--dry-run` asks nobody and checks `crm.assign-others` for any user named.
  */
 const selfOf = async (command: Command, { operation }: Matched, body: unknown) => {

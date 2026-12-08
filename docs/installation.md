@@ -132,7 +132,7 @@ the accounts where you are an administrator
    amo work session start --host https://example.amocrm.ru --client-id 0123abcd-4567-89ef-0123-456789abcdef
    ```
 
-3. Paste the secret key when `amo` asks. It is not shown. `AMO_AMOCRM_CLIENT_SECRET` can give it instead.
+3. Paste the secret key when `amo` asks. It is not shown. `WCAMO_AMOCRM_CLIENT_SECRET` can give it instead.
 4. The browser opens amoCRM. Choose the account and click **«Разрешить»** (Allow).
 
 `amo` keeps the tokens and renews the access token itself. The integration's Redirect URI must be

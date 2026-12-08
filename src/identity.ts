@@ -8,7 +8,7 @@ export const PACKAGE = "@wirecat/amo-cli"
 export const IDENTITY: AppIdentity = {
   command: "amo",
   appName: "amo-cli",
-  envPrefix: "AMO",
+  envPrefix: "WCAMO",
   description: "read and change an amoCRM or Kommo account's CRM",
   version: VERSION,
   issues: "https://github.com/WireCatLabs/amo-cli/issues/new",
