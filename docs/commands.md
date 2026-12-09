@@ -858,7 +858,7 @@ amo activities create <kind> [options]
 
 | Option | What it does |
 |---|---|
-| `--subject <ref>` | a record it is on: deal:<id>, person:<id> or organization:<id> as a list or deals show gives it, or the same with crm: (deal:crm:<id>, person:crm:<id>) by the CRM's id, as the CRM, people list and organizations list show it, for a record the copy does not keep too; repeat it for more. Default: ``. |
+| `--subject <ref>` | a record it is on: deal:<id>, person:<id> or organization:<id> as a list or deals show gives it, or by the CRM's id: deal:crm:<id>, person:crm:<id> or organization:crm:<id>, as the CRM, people list and organizations list show it, for a record the copy does not keep too; repeat it for more. Default: ``. |
 | `--title <title>` | a task's title, needed for a task; a comment's title where the CRM keeps one. |
 | `--text <text>` | a comment's text, needed for a comment; a task's description. |
 | `--text-file <path>` | read the text from this file; - reads stdin. |
@@ -1448,7 +1448,7 @@ amo mcp config [options]
 
 ### `amo mcp add`
 
-add this profile's local MCP server to Codex, Claude Code or Hermes Agent
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent, and say how many of its tools may write
 
 **Changes something on this computer only.**
 
@@ -1462,10 +1462,10 @@ amo mcp add <client> [options]
 
 | Option | What it does |
 |---|---|
-| `--allow-writes` | acknowledge that this profile offers writing tools. |
+| `--allow-writes` | not needed any more: mcp add installs a profile that may write without it. |
 | `--permission <key=level>` | make a permission stricter for this server only, like deals.close=deny; it never loosens the profile; repeat for more keys. |
 
-**Example:** `amo personal mcp add codex --allow-writes`
+**Example:** `amo personal mcp add codex`
 
 ### `amo mcp check`
 
