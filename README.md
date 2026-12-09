@@ -78,7 +78,7 @@ In [WireCat Desktop](https://wirecat.dev/en/download), add amoCRM from the tool 
 and a long-lived token when it asks. Or in a terminal:
 
 ```sh
-npm install -g @wirecat/amo-cli
+pnpm add -g @wirecat/amo-cli   # or: npm install -g @wirecat/amo-cli
 amo skill install            # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw
 amo work setup               # sign in with amoCRM in the browser, or paste a token
 amo work sync                # copy your deals and their clients
