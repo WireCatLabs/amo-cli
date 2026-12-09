@@ -21,11 +21,11 @@ write at `ask` goes ahead.
 ## Add amo to an agent
 
 ```sh
-amo work mcp add claude-code --allow-writes   # or codex
-amo work mcp check                            # the handshake and the tool list, as the client sees them
+amo work mcp add claude-code   # or codex
+amo work mcp check             # the handshake and the tool list, as the client sees them
 ```
 
-`--allow-writes` says you know the profile offers tools that write. For any other client, `amo work mcp config`
+`mcp add` says how many of the profile's tools may write. For any other client, `amo work mcp config`
 prints the entry to paste into its settings. By hand, for Claude Code:
 
 ```sh
@@ -65,7 +65,7 @@ Choose one before you add the server:
 To make one server stricter than the profile, give it its own levels. They never loosen the profile:
 
 ```sh
-amo work mcp add claude-code --allow-writes --permission deals.close=deny
+amo work mcp add claude-code --permission deals.close=deny
 amo work mcp serve --permission deals=readonly
 ```
 
