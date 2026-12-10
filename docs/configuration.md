@@ -54,6 +54,19 @@ amo work sync
 Only you set this, since an agent's run is refused it. A user who is not an administrator can choose only
 themselves. No setting copies the whole CRM. Any other client is read live with `people` or `organizations`.
 
+## You in the CRM
+
+`sync` takes the amoCRM user who signed in for you and links that user to you in WireCat. The clients of your own
+deals then count as your contacts, not as strangers. A user that WireCat already joined to someone under another name
+is not linked: the link waits for you to confirm it. When the sign-in is a shared or a service account, turn the link
+off before the first sync:
+
+```sh
+amo work config set crm.amocrm:example.amocrm.ru.owner-link off
+```
+
+Only you set it. A link made before stays until you undo it.
+
 ## Tasks and calls
 
 `crm.amocrm:<address>.activities` is off by default. Turned on, the next `sync` copies the tasks, comments and calls on
