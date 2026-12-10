@@ -58,14 +58,14 @@ themselves. No setting copies the whole CRM. Any other client is read live with 
 
 `sync` takes the amoCRM user who signed in for you and links that user to you in WireCat. The clients of your own
 deals then count as your contacts, not as strangers. A user that WireCat already joined to someone under another name
-is not linked: the link waits for you to confirm it. When the sign-in is a shared or a service account, turn the link
+is only proposed as you, not linked. When the sign-in is a shared or a service account, turn the link
 off before the first sync:
 
 ```sh
 amo work config set crm.amocrm:example.amocrm.ru.owner-link off
 ```
 
-Only you set it. A link made before stays until you undo it.
+Only you set it. Turning it off keeps a link made before. A user you separated from yourself is never linked again.
 
 ## Tasks and calls
 
