@@ -1,4 +1,4 @@
-import { CliError, isCliError, type SleepLike } from "@wirecat/cli-base"
+import { CliError, CREDENTIALS_UNREACHABLE, isCliError, type SleepLike } from "@wirecat/cli-base"
 import type { FetchLike } from "@wirecat/cli-base/http"
 import {
   type BaseEnvironment,
@@ -70,13 +70,13 @@ export const appAuthFor = (command: Command): AppAuth | undefined => {
 
 /**
  * The integration's sign-in when the keyring does not answer: none, if the profile's long-lived token is found
- * elsewhere (a file), since each `session start` forgets the other kind; else cli-base's `keyring.unreachable`.
+ * elsewhere (a file), since each `session start` forgets the other kind; else cli-base's `credentials.unreachable`.
  */
 export const withoutKeyring = <T>(read: () => T | undefined, token: () => unknown): T | undefined => {
   try {
     return read()
   } catch (error) {
-    if (isCliError(error) && error.details.reason === "keyring.unreachable" && token() !== undefined) return undefined
+    if (isCliError(error) && error.details.reason === CREDENTIALS_UNREACHABLE && token() !== undefined) return undefined
     throw error
   }
 }
