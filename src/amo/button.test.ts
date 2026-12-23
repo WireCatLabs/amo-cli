@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { memoryKeyring } from "@wirecat/cli-base"
+import { type KeyringStore, memoryKeyring } from "@wirecat/cli-base"
 import { describe, expect, it } from "vitest"
 import { FAKE_CLIENT_ID, FAKE_CLIENT_SECRET, FAKE_CODE, FAKE_HOST, FAKE_ORIGIN, fakeAmo } from "../testing/fake-amo.js"
 import { allowed, browser, fakeClaim, routed } from "../testing/fake-connect.js"
@@ -20,7 +21,7 @@ const signIn = async ({
   claim?: ReturnType<typeof fakeClaim>
   played?: ReturnType<typeof browser>
   account?: ReturnType<typeof fakeAmo>
-  keyring?: ReturnType<typeof memoryKeyring>
+  keyring?: KeyringStore
   argv?: string[]
   env?: NodeJS.ProcessEnv
 } = {}) => {
@@ -160,6 +161,23 @@ describe("signing in with amoCRM's button", () => {
       clientId: FAKE_CLIENT_ID,
       clientSecret: FAKE_CLIENT_SECRET,
     })
+  })
+
+  it("keeps the earlier sign-in when the new one cannot be saved", async () => {
+    const inner = memoryKeyring({ "amo-cli:oauth:amocrm:work": "integration-entry" })
+    const keyring: KeyringStore = {
+      get: (service, account) => inner.get(service, account),
+      set: () => {
+        throw new Error("keyring locked")
+      },
+      delete: (service, account) => inner.delete(service, account),
+    }
+    const env = { WCAMO_CONFIG_DIR: mkdtempSync(join(tmpdir(), "amo-button-")) }
+    writeFileSync(join(env.WCAMO_CONFIG_DIR, "credentials.json"), "not json")
+    const { ran, tokenCalls } = await signIn({ keyring, env })
+    expect(ran.code).not.toBe(0)
+    expect(tokenCalls).toHaveLength(1)
+    expect(inner.get("amo-cli", "oauth:amocrm:work")).toBe("integration-entry")
   })
 
   it("refuses Kommo before opening anything", async () => {
