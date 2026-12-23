@@ -287,9 +287,16 @@ export const browserSignIn = async <T extends { id: string }>(options: BrowserSi
   if (!tokens) throw new CliError("authentication_error", "amoCRM did not answer the sign-in")
   const access = tokens.accessToken ?? ""
   const user = await options.check({ origin, userId: "", accessToken: async () => access })
-  // The keeper keeps a saved entry's own client over a new one, and this sign-in brings a new integration.
-  storage.remove()
-  await tokenKeeper({ provider, storage, lockDir: lockDirOf(options.env), fetch, signInCommand }).save(tokens, {
+  // The keeper keeps a saved entry's own client over a new one, and this sign-in brings a new integration. The old
+  // entry is replaced only by the save itself, so a save that fails leaves it.
+  const keeper = tokenKeeper({
+    provider,
+    storage: { ...storage, read: () => undefined },
+    lockDir: lockDirOf(options.env),
+    fetch,
+    signInCommand,
+  })
+  await keeper.save(tokens, {
     host: origin,
     userId: user.id,
     redirectUri: BUTTON_RELAY_URL,
