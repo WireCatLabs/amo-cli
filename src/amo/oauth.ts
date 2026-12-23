@@ -163,7 +163,10 @@ const exchange = async (
         reason: "oauth.no-response",
       })
     }
-    const answer: unknown = await response.json().catch(() => undefined)
+    const answer: unknown = await response.json().catch(() => {
+      // Not JSON: the status below decides, and a 200 without a token is refused.
+      return undefined
+    })
     if (!response.ok) throw refusal(response.status, answer, again)
     const fields = isRecord(answer) ? answer : {}
     const { access_token: access, refresh_token: next, expires_in: expiresIn, token_type: tokenType } = fields
