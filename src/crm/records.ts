@@ -87,7 +87,9 @@ const siteOf = (value: unknown): string | null => {
     const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
     if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password)
       return `${url.protocol}//${url.host}`
-  } catch {}
+  } catch {
+    // Not an address: the company has no site to keep.
+  }
   return null
 }
 
@@ -102,7 +104,9 @@ const day = (at: unknown, timeZone: string | null) => {
   if (ms === null) return null
   try {
     if (timeZone) return new Intl.DateTimeFormat("en-CA", { timeZone }).format(ms)
-  } catch {}
+  } catch {
+    // A time zone this runtime does not know: the day falls back to UTC.
+  }
   return new Date(ms).toISOString().slice(0, 10)
 }
 

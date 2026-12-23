@@ -96,7 +96,9 @@ const awaitRedirect = async (
       reject(error)
     }
   })
-  void redirect.catch(() => {})
+  void redirect.catch(() => {
+    // Awaited below; this only keeps a refusal that comes first from ending the process.
+  })
   const handler: RequestListener = (request, response) => {
     const url = new URL(request.url ?? "/", "http://localhost")
     if (request.method !== "GET" || url.pathname !== "/callback") return void response.writeHead(404).end()
@@ -138,10 +140,14 @@ const awaitRedirect = async (
           )
         else accept(query)
       })
-      .catch(() => {})
+      .catch(() => {
+        // The paste was closed or refused: the browser's own redirect still answers, or the time limit does.
+      })
     void Promise.resolve()
       .then(() => steps.openBrowser(url))
-      .catch(() => {})
+      .catch(() => {
+        // No browser here: the address was shown above, to open by hand.
+      })
     return { state, query: await redirect }
   } finally {
     clearTimeout(timer)
@@ -209,7 +215,10 @@ export const claimKeys = async (options: ClaimOptions): Promise<OAuthClient> => 
         reason: "oauth.unavailable",
       })
     }
-    const answer: unknown = await response.json().catch(() => undefined)
+    const answer: unknown = await response.json().catch(() => {
+      // Not JSON: the status below decides, and a 200 without the keys is refused.
+      return undefined
+    })
     if (response.ok) {
       const id = isRecord(answer) ? answer.client_id : undefined
       const secret = isRecord(answer) ? answer.client_secret : undefined
@@ -287,9 +296,16 @@ export const browserSignIn = async <T extends { id: string }>(options: BrowserSi
   if (!tokens) throw new CliError("authentication_error", "amoCRM did not answer the sign-in")
   const access = tokens.accessToken ?? ""
   const user = await options.check({ origin, userId: "", accessToken: async () => access })
-  // The keeper keeps a saved entry's own client over a new one, and this sign-in brings a new integration.
-  storage.remove()
-  await tokenKeeper({ provider, storage, lockDir: lockDirOf(options.env), fetch, signInCommand }).save(tokens, {
+  // The keeper keeps a saved entry's own client over a new one, and this sign-in brings a new integration. The old
+  // entry is replaced only by the save itself, so a save that fails leaves it.
+  const keeper = tokenKeeper({
+    provider,
+    storage: { ...storage, read: () => undefined },
+    lockDir: lockDirOf(options.env),
+    fetch,
+    signInCommand,
+  })
+  await keeper.save(tokens, {
     host: origin,
     userId: user.id,
     redirectUri: BUTTON_RELAY_URL,

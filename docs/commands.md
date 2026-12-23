@@ -986,7 +986,7 @@ amo search all <query> [options]
 | `--quick` | words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written. |
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: amo commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 29 more; every field: amo commands info search all
 
 **Example:** `amo work search all Example LLC`, `amo work search all website --only crm --json`
 
