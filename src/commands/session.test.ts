@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
 import { describe, expect, it } from "vitest"
 import { accountOrigin, decodeSignIn } from "../amo/account.js"
+import { appStorage } from "../amo/oauth.js"
 import { FAKE_ORIGIN, FAKE_TOKEN, fakeAmo } from "../testing/fake-amo.js"
 import { amo } from "../testing/harness.js"
 
@@ -126,6 +127,27 @@ describe("session start", () => {
 })
 
 describe("a keyring that does not answer", () => {
+  it("fails session end, since it may still hold the sign-in, but not for either kind kept in a file", async () => {
+    const dead = (): never => {
+      throw new Error("keyring locked")
+    }
+    const locked = { get: dead, set: dead, delete: dead }
+    const ended = await amo(["locked", "session", "end", "--json"], { keyring: locked })
+    expect(ended.code).toBe(12)
+    expect(JSON.parse(ended.err).error).toMatchObject({ reason: "credentials.unreachable" })
+    const start = ["token", "session", "start", "--host", FAKE_ORIGIN, "--credential-storage", "file", "--json"]
+    await amo(start, { keyring: locked, stdin: FAKE_TOKEN })
+    const token = await amo(["token", "session", "end", "--json"], { keyring: locked })
+    expect(token.json().item).toMatchObject({ ended: ["file"] })
+    appStorage(process.env, "app", locked, "file").write({
+      tokens: { accessToken: "fake", refreshToken: "fake", expiresAt: 1, scopes: [] },
+      client: { clientId: "fake", clientSecret: "fake" },
+      extra: { host: FAKE_ORIGIN, userId: "7", redirectUri: "https://example.test/callback" },
+    })
+    const app = await amo(["app", "session", "end", "--json"], { keyring: locked })
+    expect(app.json().item).toMatchObject({ ended: ["file"] })
+  })
+
   it("reads a token kept in the file, and a command reaches the account with it", async () => {
     const dead = () => {
       throw new Error("Platform failure: DBus error")
